@@ -25,6 +25,7 @@ jobs:
 
       - name: Pull Windsor.ai data and rebuild index.html
         env:
+          PYTHONUNBUFFERED: "1"
           WINDSOR_API_KEY: ${{ secrets.WINDSOR_API_KEY }}
         run: python build.py
 
