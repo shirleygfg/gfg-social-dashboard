@@ -275,14 +275,20 @@ def build(raw, year, asof):
     hist.update(hemei_hist)
     fb_monthly = [dict(page="Hemei Life Care 和美护理中心", month=m, page_follows=v) for m, v in sorted(hist.items())]
 
-    D = dict(brands=static["brands"], posts=pack(posts), accounts=accounts, fbMonthly=fb_monthly,
+    cur = [p for p in posts if p["y"] == year]
+    os.makedirs(HIST_DIR, exist_ok=True)
+    for y in years[:-1]:
+        yp = [p for p in posts if p["y"] == y]
+        json.dump(pack(yp), open(os.path.join(HIST_DIR, f"p_{y}.json"), "w", encoding="utf-8"),
+                  ensure_ascii=False, separators=(",", ":"))
+    D = dict(brands=static["brands"], posts=pack(cur), ver=dt.datetime.now(MYT).strftime("%Y%m%d%H%M"), accounts=accounts, fbMonthly=fb_monthly,
              inbox={str(y): static.get("inboxByYear", {}).get(str(y)) or [dict(month=i + 1, new=0, conv=0) for i in range(12)] for y in years},
              years=years, histNotes=hist_notes, findYear=static["year"],
              find=static["find"],
              asof=dict(y=year, m=asof.month, label=asof.strftime("%-d %b")))
     pulled = dt.datetime.now(MYT).strftime("%-d %b %Y, %H:%M MYT")
     tpl = open(os.path.join(ROOT, "template.html"), encoding="utf-8").read()
-    out = (tpl.replace("__DATA__", json.dumps(D, ensure_ascii=False))
+    out = (tpl.replace("__DATA__", json.dumps(D, ensure_ascii=False, separators=(",", ":")))
            .replace("__ASOF__", asof.strftime("%-d %b")).replace("__YEAR__", str(year))
            .replace("__PULLED__", pulled)
            .replace("__FBPAGES__", str(len(names))).replace("__IGACCTS__", str(len([u for u in igfol if u]))))

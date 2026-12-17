@@ -186,8 +186,10 @@ function hStack(host,rows,keys,prevOf){
 
 /* ---------- data helpers ---------- */
 const URLP=['https://www.facebook.com/','https://www.instagram.com/','https://www.tiktok.com/','https://www.rednote.com/explore/','https://www.lemon8-app.com/'];
-const P=(()=>{const K=D.posts,b0=Date.UTC(2020,0,1);return K.rows.map(r=>{const dd=new Date(b0+r[2]*864e5);const y=dd.getUTCFullYear(),m=dd.getUTCMonth()+1;const ac=K.accts[r[0]];let u=r[5]||'';const k=u.indexOf('|');if(k>0&&k<3)u=URLP[+u.slice(0,k)]+u.slice(k+1)+(+u.slice(0,k)===3?'&xsec_source=pc_user':'');
-  return{p:ac[0],acct:ac[1],brand:K.brands[r[1]],d:y+'-'+String(m).padStart(2,'0')+'-'+String(dd.getUTCDate()).padStart(2,'0'),y,m,f:K.fmts[r[3]],cap:r[4],url:u,v:r[6],vp:r[7],e:r[8]}})})(),A=D.accounts;
+const unpack=K=>{const b0=Date.UTC(2020,0,1);return K.rows.map(r=>{const dd=new Date(b0+r[2]*864e5);const y=dd.getUTCFullYear(),m=dd.getUTCMonth()+1;const ac=K.accts[r[0]];let u=r[5]||'';const k=u.indexOf('|');if(k>0&&k<3)u=URLP[+u.slice(0,k)]+u.slice(k+1)+(+u.slice(0,k)===3?'&xsec_source=pc_user':'');
+  return{p:ac[0],acct:ac[1],brand:K.brands[r[1]],d:y+'-'+String(m).padStart(2,'0')+'-'+String(dd.getUTCDate()).padStart(2,'0'),y,m,f:K.fmts[r[3]],cap:r[4],url:u,v:r[6],vp:r[7],e:r[8]}})};
+let P=unpack(D.posts);const A=D.accounts;const LOADED={[D.asof.y]:true},LOADING={};
+function loadYear(y){if(LOADED[y])return Promise.resolve();if(!LOADING[y])LOADING[y]=fetch('data/p_'+y+'.json?v='+D.ver).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{P=P.concat(unpack(j));LOADED[y]=true}).catch(e=>{delete LOADING[y];throw e});return LOADING[y]}
 const inR=(x,r)=>{const i=AM(x.y,x.m);return i>=r[0]&&i<=r[1]};
 const cur=()=>[AM(F.y,F.m0),AM(F.y,F.m1)];
 const bp=(b,p,r=cur())=>P.filter(x=>(b==='ALL'||x.brand===b)&&(p?x.p===p:F.pl.has(x.p))&&inR(x,r));
@@ -309,8 +311,8 @@ function renderBrand(b,v){
     if(h3){barChart(h3,[{name:'New contacts',c:'var(--inb)',v:D.inbox[String(F.y)].map(r=>r.new)}],i=>['Conversations started: '+full(D.inbox[String(F.y)][i].conv)]);
       if(F.y!==D.asof.y){h4.innerHTML='';h4.append(el('div',{class:'empty',text:'Follower history is only available for '+D.asof.y+'.'}))}else lineChart(h4,[{name:'FB follows',c:C.FB,v:MON.map((_,i)=>{const r=D.fbMonthly.find(r=>r.page==='Hemei Life Care 和美护理中心'&&r.month===i+1);return r?r.page_follows:null})}],{h:240})}});
 }
-function render(){const v=document.getElementById('view');v.innerHTML='';hideTip();if(BR==='ALL')renderAll(v);else renderBrand(BR,v)}
-tabs();filterBar();render();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,150)});
+function render(){const v=document.getElementById('view');v.innerHTML='';hideTip();const cr=cmpRange();const need=[F.y].concat(cr?[amY(cr[0]),amY(cr[1])]:[]).filter(y=>!LOADED[y]);if(need.length){v.append(el('div',{class:'card empty',text:'Loading '+need.join(' & ')+' data…'}));Promise.all(need.map(loadYear)).then(render).catch(()=>{v.innerHTML='';v.append(el('div',{class:'card empty',text:'Couldn\u2019t load '+need.join(' & ')+' data. Check your connection and pick the year again.'}))});return}if(BR==='ALL')renderAll(v);else renderBrand(BR,v)}
+tabs();filterBar();render();setTimeout(()=>D.years.filter(y=>!LOADED[y]).reverse().forEach(y=>loadYear(y).catch(()=>{})),1200);let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,150)});
 </script>
 
 </body>
