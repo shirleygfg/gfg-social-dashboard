@@ -136,7 +136,7 @@ def build(raw, year, asof):
         posts.append(dict(p="FB", brand=FB_BRAND.get(str(r["account_id"]), "Others"),
                           acct=html.unescape(r.get("account_name") or ""), d=d, m=t.month,
                           f=FB_FMT.get(r.get("type"), "Other"), cap=clean(r.get("post_message")),
-                          url=html.unescape(r.get("permalink_url") or ""), v=max(imp - paid, 0), vp=paid,
+                          url=html.unescape(r.get("permalink_url") or "") or (f"https://www.facebook.com/{r['post_id']}" if r.get("post_id") else ""), v=max(imp - paid, 0), vp=paid,
                           e=n(r.get("post_reactions_no_shares")) + n(r.get("post_comments_with_reply"))
                           + n(r.get("post_activity_by_action_type_share")),
                           c=n(r.get("post_comments_with_reply")), s=None))
@@ -153,7 +153,7 @@ def build(raw, year, asof):
                           url=r.get("media_permalink") or "", v=n(r.get("media_views")), vp=0,
                           e=n(r.get("media_engagement")), s=n(r.get("media_shares"))))
     # static TikTok / RedNote posts only when they belong to the reporting year
-    posts += [p for p in static["posts"] if static["year"] == year]
+    posts += [p for p in static["posts"] if static["year"] == year and p["d"] <= end]
 
     accounts = list(static["accounts"])
     # Facebook Pages: every Page in the monthly pull, followers = latest non-zero follows
