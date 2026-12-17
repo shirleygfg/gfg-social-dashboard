@@ -76,11 +76,11 @@ IG_POST_FIELDS = ["account_name", "media_id", "timestamp", "media_type", "media_
 IG_FOL_FIELDS = ["account_name", "followers_count"]
 
 
-def windsor(connector, fields, key, **params):
+def windsor(connector, fields, key, tries=8, **params):
     q = {"api_key": key, "fields": ",".join(fields), **params}
     url = API.format(connector=connector) + "?" + urllib.parse.urlencode(q)
     last = None
-    for attempt in range(8):
+    for attempt in range(tries):
         try:
             with urllib.request.urlopen(url, timeout=600) as r:
                 body = json.loads(r.read().decode("utf-8"))
@@ -118,9 +118,7 @@ def clean(s, k=140):
     return html.unescape(" ".join((s or "").split()))[:k]
 
 
-def build(raw, year, asof):
-    static = json.load(open(os.path.join(ROOT, "static.json"), encoding="utf-8"))
-    start, end = f"{year}-01-01", asof.strftime("%Y-%m-%d")
+def posts_from(raw, start, end):
     posts, seen = [], set()
     for r in raw["fb_posts"]:
         if r.get("type") in ("profile_media", "cover_photo") or not r.get("post_created_time"):
@@ -152,8 +150,60 @@ def build(raw, year, asof):
                           f=IG_FMT.get(r["media_type"], "Other"), cap=clean(r.get("media_caption")),
                           url=r.get("media_permalink") or "", v=n(r.get("media_views")), vp=0,
                           e=n(r.get("media_engagement")), s=n(r.get("media_shares"))))
+    return posts
+
+
+HIST_DIR = os.path.join(ROOT, "data")
+
+
+def load_hist(y):
+    fn = os.path.join(HIST_DIR, f"hist_{y}.json")
+    return json.load(open(fn, encoding="utf-8")) if os.path.exists(fn) else None
+
+
+def pull_hist(y, key, today):
+    """Closed years are pulled once and kept in data/hist_<year>.json."""
+    notes, raw = [], dict(fb_posts=[], ig_posts=[])
+    fb_from = max(dt.date(y, 1, 1), today - dt.timedelta(days=729))
+    if fb_from <= dt.date(y, 12, 31):
+        if fb_from > dt.date(y, 1, 1):
+            notes.append(f"Facebook: Meta only keeps post insights for 2 years, so posts before {fb_from:%-d %b %Y} are missing.")
+        try:
+            raw["fb_posts"] = windsor("facebook_organic", FB_POST_FIELDS, key, tries=4,
+                                      date_from=fb_from.isoformat(), date_to=f"{y}-12-31")
+        except SystemExit as e:
+            notes.append(f"Facebook: pull failed ({e}).")
+    else:
+        notes.append("Facebook: Meta only keeps post insights for the last 2 years, so this year isn't available.")
+    try:
+        raw["ig_posts"] = windsor("instagram", IG_POST_FIELDS, key, tries=4,
+                                  date_from=f"{y}-01-01", date_to=f"{y}-12-31")
+    except SystemExit as e:
+        notes.append(f"Instagram: pull failed ({e}).")
+    posts = posts_from(raw, f"{y}-01-01", f"{y}-12-31")
+    for p in posts:
+        p["cap"] = (p.get("cap") or "")[:90]
+    os.makedirs(HIST_DIR, exist_ok=True)
+    json.dump(dict(year=y, pulled=today.isoformat(), notes=notes, posts=posts),
+              open(os.path.join(HIST_DIR, f"hist_{y}.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    print(f"history {y}: {len(posts)} posts saved; notes: {notes}", flush=True)
+
+
+def build(raw, year, asof):
+    static = json.load(open(os.path.join(ROOT, "static.json"), encoding="utf-8"))
+    start, end = f"{year}-01-01", asof.strftime("%Y-%m-%d")
+    posts = posts_from(raw, start, end)
+    years = [year - 2, year - 1, year]
+    hist_notes = {}
+    for y in years[:-1]:
+        h = load_hist(y)
+        if h:
+            posts += h["posts"]
+            hist_notes[str(y)] = h.get("notes", [])
     # static TikTok / RedNote posts only when they belong to the reporting year
-    posts += [p for p in static["posts"] if static["year"] == year and p["d"] <= end]
+    posts += [p for p in static["posts"] if f"{years[0]}-01-01" <= p["d"] <= end]
+    for p in posts:
+        p["y"] = int(p["d"][:4])
 
     accounts = list(static["accounts"])
     # Facebook Pages: every Page in the monthly pull, followers = latest non-zero follows
@@ -192,7 +242,8 @@ def build(raw, year, asof):
     fb_monthly = [dict(page="Hemei Life Care 和美护理中心", month=m, page_follows=v) for m, v in sorted(hist.items())]
 
     D = dict(brands=static["brands"], posts=posts, accounts=accounts, fbMonthly=fb_monthly,
-             inbox=static["inbox"] if static["year"] == year else [dict(month=i + 1, new=0, conv=0) for i in range(12)],
+             inbox={str(y): static.get("inboxByYear", {}).get(str(y)) or [dict(month=i + 1, new=0, conv=0) for i in range(12)] for y in years},
+             years=years, histNotes=hist_notes, findYear=static["year"],
              find=static["find"],
              asof=dict(y=year, m=asof.month, label=asof.strftime("%-d %b")))
     pulled = dt.datetime.now(MYT).strftime("%-d %b %Y, %H:%M MYT")
@@ -216,6 +267,9 @@ def main():
     key = os.environ.get("WINDSOR_API_KEY")
     if not key:
         raise SystemExit("WINDSOR_API_KEY is not set (add it under repo Settings → Secrets → Actions).")
+    for y in (year - 2, year - 1):
+        if os.environ.get("REFRESH_HISTORY") == "1" or not load_hist(y):
+            pull_hist(y, key, today)
     rng = dict(date_from=f"{year}-01-01", date_to=asof.isoformat())
     print(f"Pulling {rng['date_from']} → {rng['date_to']}")
     raw = dict(
