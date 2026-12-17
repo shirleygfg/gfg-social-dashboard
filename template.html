@@ -140,6 +140,7 @@ const AM=(y,m)=>y*12+m-1,amY=i=>Math.floor(i/12),amM=i=>i%12+1;const FIRST=AM(D.
 const rangeLabel=(s,e)=>{const ys=amY(s),ye=amY(e),ms=amM(s),me=amM(e);const to=(ye===D.asof.y&&me===D.asof.m)?' (to '+D.asof.label+')':'';if(ys===ye)return(s===e?MON[ms-1]:MON[ms-1]+' – '+MON[me-1])+' '+ys+to;return MON[ms-1]+' '+ys+' – '+MON[me-1]+' '+ye+to};
 const curLabel=()=>rangeLabel(AM(F.y,F.m0),AM(F.y,F.m1));
 function cmpRange(){const s=AM(F.y,F.m0),e=AM(F.y,F.m1),len=e-s+1;let r=null;if(F.cmp==='prev')r=[s-len,s-1];else if(F.cmp==='yoy')r=[s-12,e-12];else if(F.cmp==='CUS')r=[AM(F.cy,F.c0),AM(F.cy,F.c1)];if(!r||r[0]<FIRST)return null;return r}
+const covers=p=>{const cr=cmpRange();return!(cr&&p==='FB'&&cr[0]<AM(2025,1))};const cov=ps=>ps.filter(x=>covers(x.p));
 function cmpLabel(){const r=cmpRange();return r?rangeLabel(r[0],r[1]):''}
 
 /* ---------- charts ---------- */
@@ -178,18 +179,20 @@ function hStack(host,rows,keys,prevOf){
   for(let k=0;k<=4;k++){const xv=lw+iw*k/4;add(s,'line',{x1:xv,x2:xv,y1:0,y2:H-26,stroke:'var(--grid)'});add(s,'text',{x:xv,y:H-8,'text-anchor':'middle',class:'ax'}).textContent=fmt(mx*k/4)}
   rows.forEach((r,i)=>{const yy=i*rh+6;add(s,'text',{x:lw-8,y:yy+15,'text-anchor':'end',class:'ax',style:'fill:var(--ink);font-size:'+(sm?'12.5px':'14.5px')+';font-weight:600'}).textContent=sm?r.label.replace(' & venues','').replace('Swing & Pillows','Swing&Pillows'):r.label;let x0=lw;const segs=keys.filter(k=>r.vals[k]>0);
     segs.forEach((k,j)=>{const w=iw*r.vals[k]/mx;const last=j===segs.length-1;const ww=Math.max(0,w-(last?0:2));if(ww>0){const rr=last?Math.min(4,ww):0;add(s,'path',{d:`M${x0},${yy}H${x0+ww-rr}Q${x0+ww},${yy} ${x0+ww},${yy+rr}V${yy+20-rr}Q${x0+ww},${yy+20} ${x0+ww-rr},${yy+20}H${x0}Z`,fill:C[k]})}x0+=w});
-    const tot=sum(keys,k=>r.vals[k]);const pv=prevOf?prevOf(r.label):null;
-    add(s,'text',{x:x0+8,y:yy+15,class:'ax'}).textContent=fmt(tot)+(pv!=null?'  '+deltaTxt(tot,pv):'');
+    const tot=sum(keys,k=>r.vals[k]);const pr=prevOf?prevOf(r.label):null,pv=pr?pr[1]:null;
+    add(s,'text',{x:x0+8,y:yy+15,class:'ax'}).textContent=fmt(tot)+(pv!=null?'  '+deltaTxt(pr[0],pv):'');
     const hit=add(s,'rect',{x:0,y:yy-4,width:W,height:rh,fill:'transparent'});hit.addEventListener('mousemove',ev=>showTip(ev,[r.label].concat(keys.map(k=>`${NAME[k]}: ${full(r.vals[k]||0)}`)).concat(pv!=null?[`Comparison (${cmpLabel()}): ${full(pv)}`]:[])));hit.addEventListener('mouseleave',hideTip)});
   host.append(s)}
 
 /* ---------- data helpers ---------- */
-const P=D.posts,A=D.accounts;
+const URLP=['https://www.facebook.com/','https://www.instagram.com/','https://www.tiktok.com/','https://www.rednote.com/explore/','https://www.lemon8-app.com/'];
+const P=(()=>{const K=D.posts,b0=Date.UTC(2020,0,1);return K.rows.map(r=>{const dd=new Date(b0+r[2]*864e5);const y=dd.getUTCFullYear(),m=dd.getUTCMonth()+1;const ac=K.accts[r[0]];let u=r[5]||'';const k=u.indexOf('|');if(k>0&&k<3)u=URLP[+u.slice(0,k)]+u.slice(k+1)+(+u.slice(0,k)===3?'&xsec_source=pc_user':'');
+  return{p:ac[0],acct:ac[1],brand:K.brands[r[1]],d:y+'-'+String(m).padStart(2,'0')+'-'+String(dd.getUTCDate()).padStart(2,'0'),y,m,f:K.fmts[r[3]],cap:r[4],url:u,v:r[6],vp:r[7],e:r[8]}})})(),A=D.accounts;
 const inR=(x,r)=>{const i=AM(x.y,x.m);return i>=r[0]&&i<=r[1]};
 const cur=()=>[AM(F.y,F.m0),AM(F.y,F.m1)];
 const bp=(b,p,r=cur())=>P.filter(x=>(b==='ALL'||x.brand===b)&&(p?x.p===p:F.pl.has(x.p))&&inR(x,r));
 const ba=(b,p)=>A.filter(x=>(b==='ALL'||x.brand===b)&&(p?x.p===p:F.pl.has(x.p)));
-function stats(ps,p){const views=(p==='RN'||p==='L8')?null:sum(ps,x=>x.v),eng=p==='TT'?null:sum(ps,x=>x.e);const org=ps.filter(x=>!(x.vp>0)),ov=sum(org,x=>x.v);
+function stats(ps,p){const views=(p==='RN'||p==='L8')?null:sum(ps,x=>x.v),eng=p==='TT'?null:sum(ps,x=>x.e);const org=ps.filter(x=>!(x.vp>0)&&x.v>0),ov=sum(org,x=>x.v);
   return{n:ps.length,views,eng,er:(p==='FB'||p==='IG')&&ov?sum(org,x=>x.e)/ov:null,med:p==='RN'?med(ps.map(x=>x.e)):med(ps.map(x=>x.v))}}
 function deltaTxt(c,p){if(p==null||c==null)return'';if(p===0)return c>0?'new':'';const d=(c-p)/p;return(d>=0?'▲ ':'▼ ')+Math.abs(d*100).toFixed(d!==0&&Math.abs(d)<.1?1:0)+'%'}
 function delta(c,p,pts){const cr=cmpRange();if(!cr||p==null||c==null)return null;let txt,up;
@@ -199,7 +202,7 @@ const monthly=(b,p,f,y=F.y)=>MON.map((_,i)=>sum(P.filter(x=>(b==='ALL'||x.brand=
 const withLY=(b,ps,f)=>ps.map(p=>({name:NAME[p]+' '+F.y,c:C[p],v:monthly(b,p,f)})).concat(F.cmp==='yoy'&&D.years.includes(F.y-1)?ps.map(p=>({name:NAME[p]+' '+(F.y-1),c:C[p],dash:true,v:monthly(b,p,f,F.y-1)})):[]);
 
 /* ---------- filter bar ---------- */
-const YEARNOTE=['TikTok views are lifetime totals read in Dec 2026.','RedNote: Hemei only; LaBéBé\u2019s profile doesn\u2019t show notes before Feb 2026.','Instagram doesn\u2019t report views for many older posts, so their engagement rate shows as \u2014.'];
+const YEARNOTE=y=>['TikTok views are lifetime totals read in Dec 2026.'].concat(y===2024?['Instagram gave no view count for 105 of 692 posts in 2024, so 2024 Instagram views are understated (those posts are left out of the engagement rate).','Facebook only from 18 Dec 2024 (Meta keeps 2 years).']:[]).concat(y<2026?['RedNote: Hemei only (from Apr 2025); LaBéBé\u2019s older notes aren\u2019t visible on the web.']:[]);
 function filterBar(){
   const bar=document.getElementById('filters');bar.innerHTML='';
   const g1=el('div',{class:'fg'},el('span',{class:'fl',text:'Platform'}));
@@ -216,8 +219,9 @@ function filterBar(){
   const note=el('div',{class:'fnote'});const cr=cmpRange();
   note.append(document.createTextNode('Showing '+curLabel()+(cr?' vs '+cmpLabel()+'.':'.')));
   if(F.cmp!=='none'&&!cr)note.append(el('span',{class:'warnt',text:' No comparison: data starts Jan '+D.years[0]+'. Pick another comparison.'}));
+  if(cr&&!covers('FB'))note.append(el('span',{class:'warnt',text:' Facebook is left out of the % changes because Facebook data starts on 18 Dec 2024.'}));
   if(cr)note.append(el('span',{text:' Views are lifetime totals, so older posts have had longer to collect views than recent ones.'}));
-  const yn=(D.histNotes[F.y]||[]).concat(F.y<D.asof.y?YEARNOTE:[]);if(yn.length)note.append(el('div',{class:'warnt',text:'Data for '+F.y+': '+yn.join(' ')}));
+  const yn=(F.y<D.asof.y?YEARNOTE(F.y):[]);if(yn.length)note.append(el('div',{class:'warnt',text:'Data for '+F.y+': '+yn.join(' ')}));
   bar.append(note);
 }
 
@@ -236,9 +240,9 @@ function renderAll(v){
   const igs=ig?stats(bp('ALL','IG'),'IG'):null,igp=ig&&cr?stats(bp('ALL','IG',cr),'IG'):null;
   const engF=ps=>sum(ps.filter(x=>x.p==='FB'||x.p==='IG'),x=>x.e);
   v.append(kpiRow([
-    ['Posts published',full(cp.length),PL.filter(p=>F.pl.has(p)).map(p=>p+' '+cp.filter(x=>x.p===p).length).join(' · '),pp&&delta(cp.length,pp.length)],
-    ['Views',fmt(sum(nonRN(cp),x=>x.v)),VP().map(p=>NAME[p]).join(' + ')||'no view data for RedNote',pp&&delta(sum(nonRN(cp),x=>x.v),sum(nonRN(pp),x=>x.v))],
-    ['Engagements (FB + IG)',fmt(engF(cp)),'reactions, comments, shares, saves',pp&&delta(engF(cp),engF(pp))],
+    ['Posts published',full(cp.length),PL.filter(p=>F.pl.has(p)).map(p=>p+' '+cp.filter(x=>x.p===p).length).join(' · '),pp&&delta(cov(cp).length,cov(pp).length)],
+    ['Views',fmt(sum(nonRN(cp),x=>x.v)),VP().map(p=>NAME[p]).join(' + ')||'no view data for RedNote',pp&&delta(sum(cov(nonRN(cp)),x=>x.v),sum(cov(nonRN(pp)),x=>x.v))],
+    ['Engagements (FB + IG)',fmt(engF(cp)),'reactions, comments, shares, saves',pp&&delta(engF(cov(cp)),engF(cov(pp)))],
     ['IG engagement rate',igs?pct(igs.er):'—','all brands, Instagram',igp&&delta(igs.er,igp.er,true)],
     ['Followers today',fmt(sum(ba('ALL'),a=>a.fol)),'snapshot, not period-based']]));
   const g=el('div',{class:'grid2'});
@@ -250,20 +254,20 @@ function renderAll(v){
   const t=el('table');const pls=PL.filter(p=>F.pl.has(p));
   t.append(el('tr',{},el('th',{text:'Brand'}),...pls.map(p=>el('th',{class:'num'},ico(p),document.createTextNode(NAME[p]+' followers'))),el('th',{class:'num',text:'Posts'}),el('th',{class:'num',text:'Views'}),cr?el('th',{class:'num',text:'Views Δ'}):'',el('th',{class:'num',text:'IG eng. rate'}),el('th',{class:'num',text:'TikTok median views'})));
   D.brands.forEach(b=>{const tr=el('tr',{class:'click',title:'Open '+b});tr.onclick=()=>{BR=b;tabs();render();scrollTo({top:document.getElementById('tabs').offsetTop-4,behavior:'smooth'})};
-    const vw=sum(nonRN(bp(b)),x=>x.v),pv=cr?sum(nonRN(bp(b,null,cr)),x=>x.v):null;const igb=F.pl.has('IG')&&ba(b,'IG').length?stats(bp(b,'IG'),'IG'):null;const ttb=F.pl.has('TT')&&ba(b,'TT').length?stats(bp(b,'TT'),'TT'):null;
+    const vw=sum(nonRN(bp(b)),x=>x.v),vwc=sum(cov(nonRN(bp(b))),x=>x.v),pv=cr?sum(cov(nonRN(bp(b,null,cr))),x=>x.v):null;const igb=F.pl.has('IG')&&ba(b,'IG').length?stats(bp(b,'IG'),'IG'):null;const ttb=F.pl.has('TT')&&ba(b,'TT').length?stats(bp(b,'TT'),'TT'):null;
     tr.append(el('td',{},el('a',{class:'lk',href:'#',text:b})),...pls.map(p=>{const ac=ba(b,p);return el('td',{class:'num',text:ac.length?full(sum(ac,a=>a.fol)):'—'})}),el('td',{class:'num',text:full(bp(b).length)}),el('td',{class:'num',text:fmt(vw)}));
-    if(cr){const d=delta(vw,pv);tr.append(el('td',{class:'num'},d||document.createTextNode('—')))}
+    if(cr){const d=delta(vwc,pv);tr.append(el('td',{class:'num'},d||document.createTextNode('—')))}
     tr.append(el('td',{class:'num',text:igb&&igb.er!=null?pct(igb.er):'—'}),el('td',{class:'num',text:ttb?full(ttb.med):'—'}));t.append(tr)});
   v.append(card('Brand scorecard','Click a brand to open its page. "—" means no account on that platform, no data in the period.',el('div',{class:'tw'},t)));
   const f=findings('ALL');if(f)v.append(f);
-  requestAnimationFrame(()=>{hStack(h1,rows,vp,cr?(lab=>sum(nonRN(bp(lab,null,cr)),x=>x.v)):null);lineChart(h2,withLY('ALL',vp,x=>x.v))});
+  requestAnimationFrame(()=>{hStack(h1,rows,vp,cr?(lab=>[sum(cov(nonRN(bp(lab))),x=>x.v),sum(cov(nonRN(bp(lab,null,cr))),x=>x.v)]):null);lineChart(h2,withLY('ALL',vp,x=>x.v))});
 }
 function renderBrand(b,v){
   const cr=cmpRange();const pc=el('section',{class:'plat'});
   PL.filter(p=>F.pl.has(p)).forEach(p=>{const ac=ba(b,p);if(p==='L8'&&!ac.length)return;const c=el('div',{class:'pc',style:'--c:'+C[p]},el('h3',{},ico(p),document.createTextNode(NAME[p])));
     if(!ac.length){c.append(el('div',{class:'na',text:p==='FB'?'Not connected in Windsor yet.':p==='RN'?'No RedNote account provided.':'No account on this platform.'}))}
     else if(p==='L8'){const r=(l,val,cls)=>c.append(el('div',{class:'row'},el('span',{text:l}),el('span',{class:cls||'',text:val})));const a=ac[0];r('Accounts',ac.length);r('Followers (today)',full(sum(ac,x=>x.fol)));const lp=bp(b,'L8');r('Posts in period',full(lp.length));r('Likes in period',full(sum(lp,x=>x.e)));r('Posts in total',full(a.total));r('Last post',new Date(a.last+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),'no')}
-    else{const st=stats(bp(b,p),p),pr=cr?stats(bp(b,p,cr),p):null;
+    else{const st=stats(bp(b,p),p),pr=cr&&covers(p)?stats(bp(b,p,cr),p):null;
       const r=(l,val,d)=>{const vs=el('span',{text:val});if(d)vs.append(d);c.append(el('div',{class:'row'},el('span',{text:l}),vs))};
       r('Accounts',ac.filter(a=>!a.nf).length);r('Followers (today)',full(sum(ac,a=>a.fol)));r(p==='RN'?'Notes':'Posts',full(st.n),pr&&delta(st.n,pr.n));
       if(p!=='RN')r(p==='FB'?'Organic views':'Views',fmt(st.views),pr&&delta(st.views,pr.views));
@@ -289,7 +293,7 @@ function renderBrand(b,v){
     const st=a.nf?['Handle not found','no']:a.p==='L8'&&!all.length?['Dormant · last post '+new Date(a.last+'T00:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'}),'no']:all.length>=12?['Active','ok']:all.length>0?['Near-dormant','part']:['No posts','no'];
     const nm=safe(a.url)?el('a',{class:'lk',href:a.url,target:'_blank',rel:'noopener',text:a.name}):document.createTextNode(a.name);
     const tr=el('tr',{},el('td',{},pill(a.p)),el('td',{},nm),el('td',{class:'num',text:full(a.fol)}),el('td',{class:'num',text:a.nf?'—':ps.length}),el('td',{class:'num',text:a.p==='RN'||a.p==='L8'||a.nf?'—':full(sum(ps,x=>x.v))}));
-    if(cr){const d=a.p==='RN'||a.p==='L8'||a.nf?null:delta(sum(ps,x=>x.v),sum(pv,x=>x.v));tr.append(el('td',{class:'num'},d||document.createTextNode('—')))}
+    if(cr){const d=a.p==='RN'||a.p==='L8'||a.nf||!covers(a.p)?null:delta(sum(ps,x=>x.v),sum(pv,x=>x.v));tr.append(el('td',{class:'num'},d||document.createTextNode('—')))}
     tr.append(el('td',{class:'num',text:a.p==='TT'||a.p==='L8'||a.nf?'—':full(sum(ps,x=>x.e))}),el('td',{class:st[1],text:st[0]}));at.append(tr)});
   v.append(card('Accounts',curLabel()+'. "Near-dormant" means fewer than 12 posts in '+F.y+'.',el('div',{class:'tw'},at)));
   const fr=[];['FB','IG'].filter(p=>F.pl.has(p)).forEach(p=>{const g2={};bp(b,p).filter(x=>!(p==='FB'&&x.vp>0)).forEach(x=>{(g2[x.f]=g2[x.f]||[]).push(x)});Object.entries(g2).forEach(([f,a])=>{const vv=sum(a,x=>x.v),e=sum(a,x=>x.e);fr.push({p,f,n:a.length,av:vv/a.length,ae:e/a.length,er:vv?e/vv:0})})});

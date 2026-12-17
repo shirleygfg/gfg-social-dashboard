@@ -189,6 +189,40 @@ def pull_hist(y, key, today):
     print(f"history {y}: {len(posts)} posts saved; notes: {notes}", flush=True)
 
 
+URL_PRE = ["https://www.facebook.com/", "https://www.instagram.com/", "https://www.tiktok.com/",
+           "https://www.rednote.com/explore/", "https://www.lemon8-app.com/"]
+FMTS = []
+
+
+def pack(posts):
+    """Compact rows so the page stays light on phones: [acct, brand, day, format, caption, url, v, vp, e]."""
+    accts, brands, fmts, rows = [], [], [], []
+    base = dt.date(2020, 1, 1)
+    def ix(lst, v):
+        if v not in lst:
+            lst.append(v)
+        return lst.index(v)
+    aidx, bidx, fidx = {}, {}, {}
+    for p in sorted(posts, key=lambda p: p["d"]):
+        ak = (p["p"], p["acct"])
+        if ak not in aidx:
+            aidx[ak] = len(accts); accts.append(list(ak))
+        if p["brand"] not in bidx:
+            bidx[p["brand"]] = len(brands); brands.append(p["brand"])
+        if p["f"] not in fidx:
+            fidx[p["f"]] = len(fmts); fmts.append(p["f"])
+        u = p.get("url") or ""
+        for i, pre in enumerate(URL_PRE):
+            if u.startswith(pre):
+                u = f"{i}|{u[len(pre):]}"
+                break
+        u = u.replace("&xsec_source=pc_user", "")
+        cap = (p.get("cap") or "")[:70]
+        rows.append([aidx[ak], bidx[p["brand"]], (dt.date.fromisoformat(p["d"]) - base).days, fidx[p["f"]],
+                     cap, u, p.get("v"), p.get("vp") or 0, p.get("e")])
+    return dict(accts=accts, brands=brands, fmts=fmts, rows=rows)
+
+
 def build(raw, year, asof):
     static = json.load(open(os.path.join(ROOT, "static.json"), encoding="utf-8"))
     start, end = f"{year}-01-01", asof.strftime("%Y-%m-%d")
@@ -241,7 +275,7 @@ def build(raw, year, asof):
     hist.update(hemei_hist)
     fb_monthly = [dict(page="Hemei Life Care 和美护理中心", month=m, page_follows=v) for m, v in sorted(hist.items())]
 
-    D = dict(brands=static["brands"], posts=posts, accounts=accounts, fbMonthly=fb_monthly,
+    D = dict(brands=static["brands"], posts=pack(posts), accounts=accounts, fbMonthly=fb_monthly,
              inbox={str(y): static.get("inboxByYear", {}).get(str(y)) or [dict(month=i + 1, new=0, conv=0) for i in range(12)] for y in years},
              years=years, histNotes=hist_notes, findYear=static["year"],
              find=static["find"],
