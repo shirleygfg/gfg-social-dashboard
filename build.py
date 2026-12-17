@@ -80,19 +80,25 @@ def windsor(connector, fields, key, **params):
     q = {"api_key": key, "fields": ",".join(fields), **params}
     url = API.format(connector=connector) + "?" + urllib.parse.urlencode(q)
     last = None
-    for attempt in range(4):
+    for attempt in range(8):
         try:
             with urllib.request.urlopen(url, timeout=600) as r:
                 body = json.loads(r.read().decode("utf-8"))
             rows = body.get("data", body) if isinstance(body, dict) else body
             if not isinstance(rows, list):
                 raise ValueError(f"unexpected response: {str(body)[:300]}")
-            print(f"  {connector}: {len(rows)} rows")
+            print(f"  {connector}: {len(rows)} rows", flush=True)
             return rows
-        except Exception as e:  # retry transient failures
+        except Exception as e:  # Windsor returns 400 while a large pull is still being prepared; retry
             last = e
-            print(f"  {connector} attempt {attempt + 1} failed: {e}")
-            time.sleep(20 * (attempt + 1))
+            detail = ""
+            if hasattr(e, "read"):
+                try:
+                    detail = e.read().decode("utf-8", "replace")[:200]
+                except Exception:
+                    pass
+            print(f"  {connector} attempt {attempt + 1} failed: {e} {detail}", flush=True)
+            time.sleep(min(30 * (attempt + 1), 120))
     raise SystemExit(f"Windsor pull failed for {connector}: {last}")
 
 
