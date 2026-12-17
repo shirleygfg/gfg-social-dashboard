@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iBilik Group · Social Media Performance by Brand __YEAR__</title>
+<style>
+.sm{--selband:#e7f0fb;--cmpband:#f3eadf;color-scheme:light;--bg:#f4f6f9;--surface:#fff;--ink:#191919;--ink2:#5f6670;--line:#e3e7ed;--grid:#eef1f5;--navy:#0f2a47;
+--fb:#257de0;--ig:#00b894;--tt:#f47230;--rn:#ee7fac;--inb:#6a4ce2;--good:#0a7d24;--warn:#b26b00;--bad:#c62828;--chip:#eef2f7}
+@media (prefers-color-scheme:dark){.sm{color-scheme:dark;--bg:#111417;--surface:#191c20;--ink:#efefef;--ink2:#9ea6b0;--line:#2c3238;--grid:#23282d;--navy:#0b1e33;
+--fb:#338ced;--ig:#00a888;--tt:#e76624;--rn:#e24d8b;--inb:#9887ef;--good:#3fbf5a;--warn:#e0a030;--bad:#ef6b6b;--chip:#23282d;--selband:#1d2a3a;--cmpband:#33291d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg)}
+.sm{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Calibri,Roboto,"Noto Sans SC","PingFang SC",sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
+.hd{background:var(--navy);color:#fff;padding:22px 24px 18px}.hd h1{margin:0;font-size:22px;font-weight:650}.hd p{margin:4px 0 0;color:#b9c7d8;font-size:13px}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 40px}
+.cov{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px}
+.cov div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px}.cov b{display:block;font-size:13px;margin-bottom:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.ok{color:var(--good)}.part{color:var(--warn)}.no{color:var(--bad)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 16px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:4}
+.tab{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 14px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi .l{font-size:12px;color:var(--ink2)}.kpi .n{font-size:26px;font-weight:650;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}.kpi .s{font-size:12px;color:var(--ink2);margin-top:2px}
+.plat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:14px}
+.pc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;border-top:4px solid var(--c)}
+.pc h3{margin:0 0 8px;font-size:14px}.pc .row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px solid var(--grid)}
+.pc .row span:last-child{font-variant-numeric:tabular-nums;font-weight:600}.pc .na{color:var(--ink2);font-size:12.5px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px;margin-bottom:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0;margin-bottom:14px}.grid2 .card{margin-bottom:0}
+.card h2{margin:0 0 2px;font-size:15px;font-weight:650}.card .sub{margin:0 0 10px;color:var(--ink2);font-size:12px}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin-bottom:4px;flex-wrap:wrap}.lg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}.lg i.sq{height:10px;width:10px;vertical-align:0}
+.chart{position:relative;width:100%}.chart svg{display:block;width:100%;overflow:visible}.ax{font-size:11px;fill:var(--ink2)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12px;padding:6px 9px;border-radius:7px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:9;line-height:1.4}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;font-weight:600;color:var(--ink2);font-size:12px;border-bottom:1px solid var(--line);padding:7px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--grid);padding:7px 8px;vertical-align:top}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.tw{overflow-x:auto}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--chip)}
+.pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--chip);color:var(--ink2);white-space:nowrap}
+.pill.FB{color:var(--fb)}.pill.IG{color:var(--ig)}.pill.TT{color:var(--tt)}.pill.RN{color:var(--rn)}.pill.paid{color:var(--warn)}
+.cap{max-width:420px}.cap a,a.lk{color:inherit;text-decoration:none;border-bottom:1px dotted var(--ink2)}
+.ib{display:inline-block;height:8px;border-radius:0 4px 4px 0;vertical-align:middle;margin-right:6px}
+.fi{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.fi h3{margin:0 0 4px;font-size:13px}.fi p{margin:0;font-size:13px}.fi .w h3{color:var(--bad)}.fi .x h3{color:var(--good)}
+.fi .tag{font-size:11px;color:var(--ink2);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.notes{font-size:12px;color:var(--ink2)}.notes li{margin-bottom:4px}.empty{padding:24px;text-align:center;color:var(--ink2);font-size:13px}
+@media (max-width:640px){.fi{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.hd h1{font-size:19px}}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 6px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.sticky .tabs{position:static;margin:0 0 8px;padding:0}
+#filters{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.fg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fl{font-size:12px;color:var(--ink2)}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink2);padding:4px 10px;border-radius:999px;font:inherit;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:8px;height:8px;border-radius:50%;display:inline-block;opacity:.35}.chip[aria-pressed="true"]{color:var(--ink);border-color:var(--ink2)}.chip[aria-pressed="true"] i{opacity:1}
+select{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.fnote{flex-basis:100%;font-size:12px;color:var(--ink2)}.warnt{color:var(--warn)}
+.dl{font-size:12px;font-weight:600;margin-left:8px;white-space:nowrap;letter-spacing:0}.dl.up{color:var(--good)}.dl.down{color:var(--bad)}
+.kpi .n .dl{font-size:13px}
+</style>
+</head>
+<body>
+<div class="sm">
+<header class="hd">
+  <h1>Social Media Performance by Brand · __YEAR__</h1>
+  <p>iBilik Group · 1 Jan – __ASOF__ __YEAR__ · Facebook &amp; Instagram refresh daily from Windsor.ai (last update __PULLED__) · TikTok &amp; RedNote: public-profile snapshot of 17 Dec 2026 · Hemei inbox: Supermetrics, 17 Dec 2026</p>
+</header>
+<main class="wrap">
+<section class="cov">
+  <div><b><span class="dot" style="background:var(--fb)"></span>Facebook <span class="ok">· live, all brands</span></b>__FBPAGES__ Pages, refreshed daily: organic and paid post impressions, plus engagement.</div>
+  <div><b><span class="dot" style="background:var(--ig)"></span>Instagram <span class="ok">· live, all brands</span></b>__IGACCTS__ accounts, refreshed daily: post views and engagement.</div>
+  <div><b><span class="dot" style="background:var(--tt)"></span>TikTok <span class="part">· snapshot 17 Dec</span></b>9 accounts. Views only, read from public profiles. 2 Lilla handles weren't found.</div>
+  <div><b><span class="dot" style="background:var(--rn)"></span>RedNote 小红书 <span class="part">· snapshot 17 Dec</span></b>Hemei and LaBéBé. Likes only.</div>
+</section>
+<div class="sticky"><nav class="tabs" id="tabs" aria-label="Brand"></nav><div id="filters" aria-label="Filters"></div></div>
+<div id="view"></div>
+<div class="card notes">
+  <h2 style="font-size:14px;color:var(--ink)">Data notes</h2>
+  <ul>
+    <li>Period: 1 Jan – __ASOF__ __YEAR__, Malaysia time; the latest month is partial. Facebook and Instagram refresh automatically every morning (last update __PULLED__). Post metrics are lifetime totals as of that update, for posts published in the period. TikTok, RedNote and the Hemei inbox are a fixed snapshot of 17 Dec 2026.</li>
+    <li>Views: Facebook counts organic post impressions only (paid excluded). Instagram counts media views. TikTok counts the views shown on the public profile, rounded by TikTok above 10k (e.g. 12.3K) and including any promoted views. RedNote doesn't show views publicly, so likes are used instead.</li>
+    <li>Engagements: FB = reactions (incl. Reels) + comments incl. replies + shares (Windsor's default 'post engagements' field leaves out Reels reactions, so it's rebuilt from the individual fields); IG = likes + comments + saves + shares. Engagement rate = engagements ÷ views. For Facebook, the brand-level rate uses unboosted posts only, and a boosted post's rate uses its total (organic + paid) views. TikTok engagement isn't public.</li>
+    <li>Followers are today's counts (FB: total Page follows). Meta doesn't provide follower history beyond 30 days, except the Hemei main FB Page shown on the Hemei tab.</li>
+    <li>Brand groupings: Wonderspace &amp; venues = Wonderspace, G Glasshouse, G Ballroom, Artelier Hall (×2), Romania Hall, Kingston MICE. Kingston includes Hotel Selera Kampung Buffet. iBilik includes Who is Bibi, iBilikPlus and KL Best Airbnb Staycation. Others = Split Meter, Utopia Co-Living, RoomSOS, Wonderfest, Roomah, SpaceReno, G-Space, GFG Tower/Home Realty, IBT, Loka Local, Leluas, Karak Orchard.</li>
+    <li>Inbox (Hemei tab): new messaging contacts attributed to the Hemei Senior Living ad account (Messenger, IG and WhatsApp). Organic DMs can't be read through Windsor today.</li>
+    <li>LaBéBé's RedNote web profile only shows its latest 168 of 208 notes, so notes before mid-February are missing. Two Facebook Pages share the name "Hemei Life Care 和美护理中心"; the second had no activity in 2026.</li>
+  </ul>
+</div>
+</main>
+<div class="tip" id="tip"></div>
+</div>
+<script>
+const D=__DATA__;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const PL=['FB','IG','TT','RN'];const NAME={FB:'Facebook',IG:'Instagram',TT:'TikTok',RN:'RedNote'};
+const C={FB:'var(--fb)',IG:'var(--ig)',TT:'var(--tt)',RN:'var(--rn)'};
+const fmt=n=>n==null||isNaN(n)?'—':Math.abs(n)>=1e6?(n/1e6).toFixed(2).replace(/\.?0+$/,'')+'M':Math.abs(n)>=1e4?(n/1e3).toFixed(1).replace(/\.0$/,'')+'k':Math.round(n).toLocaleString('en-US');
+const full=n=>n==null||isNaN(n)?'—':Math.round(n).toLocaleString('en-US');
+const pct=x=>x==null||isNaN(x)?'—':(x*100).toFixed(2)+'%';
+const sum=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0);
+const med=a=>{if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,y]of Object.entries(a)){if(x==='style')e.style.cssText=y;else if(x==='text')e.textContent=y;else e.setAttribute(x,y)}k.forEach(c=>e.append(c));return e};
+const safe=u=>typeof u==='string'&&/^https?:\/\//.test(u);
+const tip=document.getElementById('tip');
+function showTip(ev,lines){tip.innerHTML='';lines.forEach((l,i)=>{const d=el('div',{text:l});if(!i)d.style.fontWeight='600';tip.append(d)});tip.style.opacity=1;const r=tip.getBoundingClientRect();let x=ev.clientX+14;if(x+r.width>innerWidth-8)x=ev.clientX-r.width-14;tip.style.left=x+'px';tip.style.top=(ev.clientY+14+scrollY)+'px'}
+function hideTip(){tip.style.opacity=0}
+const NS='http://www.w3.org/2000/svg';
+function svgEl(W,H){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('height',H);return s}
+function add(s,t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);s.append(e);return e}
+function niceMax(v){if(!(v>0))return 1;const p=10**Math.floor(Math.log10(v));const n=v/p;return(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
+
+/* ---------- filter state ---------- */
+const PRESETS={FY:['Full year',1,12],H1:['Jan – Jun',1,6],H2:['Jul – Dec',7,12],Q1:['Q1',1,3],Q2:['Q2',4,6],Q3:['Q3',7,9],Q4:['Q4',10,12],CUS:['Custom',null,null]};
+const F={pl:new Set(PL),per:'FY',m0:1,m1:12,cmp:'none',c0:1,c1:12};
+const rangeLabel=(a,b)=>(a===b?MON[a-1]:MON[a-1]+' – '+MON[b-1])+(b===D.asof.m?' (to '+D.asof.label+')':'');
+function cmpRange(){if(F.cmp==='none')return null;if(F.cmp==='prev'){const len=F.m1-F.m0+1;const b=F.m0-1,a=b-len+1;return a>=1?[a,b]:null}return[F.c0,F.c1]}
+function cmpLabel(){const r=cmpRange();return r?rangeLabel(r[0],r[1]):''}
+
+/* ---------- charts ---------- */
+function bands(s,x,m,ih,W,iw){const cr=cmpRange();const bw=iw/12;
+  const band=(a,b,fill,lab)=>{const x0=x(a-1)-bw/2,x1=x(b-1)+bw/2;add(s,'rect',{x:Math.max(m.l,x0),y:m.t,width:Math.min(W-m.r,x1)-Math.max(m.l,x0),height:ih,fill,opacity:.5});};
+  if(cr)band(cr[0],cr[1],'var(--cmpband)');if(!(F.m0===1&&F.m1===12)||cr)band(F.m0,F.m1,'var(--selband)')}
+function legend(series,sq){const b=el('div',{class:'lg'});series.forEach(s=>b.append(el('span',{},el('i',{class:sq?'sq':'',style:'background:'+s.c}),s.name)));
+  if(!(F.m0===1&&F.m1===12)||cmpRange()){b.append(el('span',{},el('i',{class:'sq',style:'background:var(--selband);outline:1px solid var(--line)'}),'Selected'));if(cmpRange())b.append(el('span',{},el('i',{class:'sq',style:'background:var(--cmpband);outline:1px solid var(--line)'}),'Comparison'))}
+  return b}
+function lineChart(host,series,opt={}){
+  host.innerHTML='';if(!series.length){host.append(el('div',{class:'empty',text:'No platform selected with data here.'}));return}
+  const W=Math.max(host.clientWidth,280),H=opt.h||230,m={l:46,r:16,t:10,b:24},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const mx=niceMax(Math.max(...series.flatMap(s=>s.v.filter(v=>v!=null))));const x=i=>m.l+iw*(i+.5)/12,y=v=>m.t+ih*(1-v/mx);const s=svgEl(W,H);
+  if(!opt.nobands)bands(s,x,m,ih,W,iw);
+  for(let k=0;k<=4;k++){const v=mx*k/4;add(s,'line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:'var(--grid)'});add(s,'text',{x:m.l-6,y:y(v)+4,'text-anchor':'end',class:'ax'}).textContent=fmt(v)}
+  MON.forEach((mm,i)=>{if(iw<420&&i%2)return;add(s,'text',{x:x(i),y:H-6,'text-anchor':'middle',class:'ax'}).textContent=mm});
+  series.forEach(se=>{let d='';se.v.forEach((v,i)=>{if(v==null)return;d+=(d?'L':'M')+x(i)+','+y(v)});add(s,'path',{d,fill:'none',stroke:se.c,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'});se.v.forEach((v,i)=>{if(v!=null)add(s,'circle',{cx:x(i),cy:y(v),r:3,fill:se.c})})});
+  const cr=add(s,'line',{y1:m.t,y2:m.t+ih,stroke:'var(--ink2)','stroke-dasharray':'3 3',opacity:0});const hit=add(s,'rect',{x:m.l,y:m.t,width:iw,height:ih,fill:'transparent'});
+  hit.addEventListener('mousemove',ev=>{const r=s.getBoundingClientRect();const i=Math.max(0,Math.min(11,Math.floor(((ev.clientX-r.left)*W/r.width-m.l)/iw*12)));cr.setAttribute('x1',x(i));cr.setAttribute('x2',x(i));cr.setAttribute('opacity',1);
+    showTip(ev,[MON[i]+' '+D.asof.y+(i===D.asof.m-1?' (to '+D.asof.label+')':'')].concat(series.map(se=>`${se.name}: ${full(se.v[i])}`)).concat(opt.extra?opt.extra(i):[]))});
+  hit.addEventListener('mouseleave',()=>{cr.setAttribute('opacity',0);hideTip()});host.append(s)}
+function barChart(host,series,extra,opt={}){
+  host.innerHTML='';if(!series.length){host.append(el('div',{class:'empty',text:'No platform selected with data here.'}));return}
+  const W=Math.max(host.clientWidth,280),H=220,m={l:46,r:16,t:10,b:24},iw=W-m.l-m.r,ih=H-m.t-m.b;const mx=niceMax(Math.max(...series.flatMap(s=>s.v)));const y=v=>m.t+ih*(1-v/mx);const s=svgEl(W,H);
+  const bw=iw/12;const x=i=>m.l+bw*i+bw/2;if(!opt.nobands)bands(s,x,m,ih,W,iw);
+  for(let k=0;k<=4;k++){const v=mx*k/4;add(s,'line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:'var(--grid)'});add(s,'text',{x:m.l-6,y:y(v)+4,'text-anchor':'end',class:'ax'}).textContent=fmt(v)}
+  const gap=2,inner=Math.min(bw*.75,44),each=(inner-gap*(series.length-1))/series.length;
+  MON.forEach((mm,i)=>{const cx=x(i);if(!(iw<420&&i%2))add(s,'text',{x:cx,y:H-6,'text-anchor':'middle',class:'ax'}).textContent=mm;
+    series.forEach((se,j)=>{const v=se.v[i],bx=cx-inner/2+j*(each+gap),top=y(v),h=Math.max(0,m.t+ih-top);if(h>0){const r=Math.min(4,each/2,h);add(s,'path',{d:`M${bx},${m.t+ih}V${top+r}Q${bx},${top} ${bx+r},${top}H${bx+each-r}Q${bx+each},${top} ${bx+each},${top+r}V${m.t+ih}Z`,fill:se.c})}});
+    const hit=add(s,'rect',{x:m.l+bw*i,y:m.t,width:bw,height:ih,fill:'transparent'});
+    hit.addEventListener('mousemove',ev=>showTip(ev,[mm+' '+D.asof.y+(i===D.asof.m-1?' (to '+D.asof.label+')':'')].concat(series.map(se=>`${se.name}: ${full(se.v[i])}`)).concat(extra?extra(i):[])));hit.addEventListener('mouseleave',hideTip)});
+  host.append(s)}
+function hStack(host,rows,keys,prevOf){
+  host.innerHTML='';if(!keys.length){host.append(el('div',{class:'empty',text:'No platform with views selected.'}));return}
+  const W=Math.max(host.clientWidth,300),lw=Math.min(170,W*.32),rh=28,H=rows.length*rh+24,iw=W-lw-90;const mx=niceMax(Math.max(...rows.map(r=>sum(keys,k=>r.vals[k]))));const s=svgEl(W,H);
+  for(let k=0;k<=4;k++){const xv=lw+iw*k/4;add(s,'line',{x1:xv,x2:xv,y1:0,y2:H-20,stroke:'var(--grid)'});add(s,'text',{x:xv,y:H-6,'text-anchor':'middle',class:'ax'}).textContent=fmt(mx*k/4)}
+  rows.forEach((r,i)=>{const yy=i*rh+6;add(s,'text',{x:lw-8,y:yy+12,'text-anchor':'end',class:'ax',style:'fill:var(--ink);font-size:12px'}).textContent=r.label;let x0=lw;const segs=keys.filter(k=>r.vals[k]>0);
+    segs.forEach((k,j)=>{const w=iw*r.vals[k]/mx;const last=j===segs.length-1;const ww=Math.max(0,w-(last?0:2));if(ww>0){const rr=last?Math.min(4,ww):0;add(s,'path',{d:`M${x0},${yy}H${x0+ww-rr}Q${x0+ww},${yy} ${x0+ww},${yy+rr}V${yy+16-rr}Q${x0+ww},${yy+16} ${x0+ww-rr},${yy+16}H${x0}Z`,fill:C[k]})}x0+=w});
+    const tot=sum(keys,k=>r.vals[k]);const pv=prevOf?prevOf(r.label):null;
+    add(s,'text',{x:x0+6,y:yy+12,class:'ax'}).textContent=fmt(tot)+(pv!=null?'  '+deltaTxt(tot,pv):'');
+    const hit=add(s,'rect',{x:0,y:yy-4,width:W,height:rh,fill:'transparent'});hit.addEventListener('mousemove',ev=>showTip(ev,[r.label].concat(keys.map(k=>`${NAME[k]}: ${full(r.vals[k]||0)}`)).concat(pv!=null?[`Comparison (${cmpLabel()}): ${full(pv)}`]:[])));hit.addEventListener('mouseleave',hideTip)});
+  host.append(s)}
+
+/* ---------- data helpers ---------- */
+const P=D.posts,A=D.accounts;
+const inR=(x,r)=>x.m>=r[0]&&x.m<=r[1];
+const cur=()=>[F.m0,F.m1];
+const bp=(b,p,r=cur())=>P.filter(x=>(b==='ALL'||x.brand===b)&&(p?x.p===p:F.pl.has(x.p))&&inR(x,r));
+const ba=(b,p)=>A.filter(x=>(b==='ALL'||x.brand===b)&&(p?x.p===p:F.pl.has(x.p)));
+function stats(ps,p){const views=p==='RN'?null:sum(ps,x=>x.v),eng=p==='TT'?null:sum(ps,x=>x.e);const org=ps.filter(x=>!(x.vp>0)),ov=sum(org,x=>x.v);
+  return{n:ps.length,views,eng,er:(p==='FB'||p==='IG')&&ov?sum(org,x=>x.e)/ov:null,med:p==='RN'?med(ps.map(x=>x.e)):med(ps.map(x=>x.v))}}
+function deltaTxt(c,p){if(p==null||c==null)return'';if(p===0)return c>0?'new':'';const d=(c-p)/p;return(d>=0?'▲ ':'▼ ')+Math.abs(d*100).toFixed(d!==0&&Math.abs(d)<.1?1:0)+'%'}
+function delta(c,p,pts){const cr=cmpRange();if(!cr||p==null||c==null)return null;let txt,up;
+  if(pts){const d=c-p;txt=(d>=0?'▲ ':'▼ ')+Math.abs(d*100).toFixed(2)+' pts';up=d>=0}else{if(p===0){if(!c)return null;txt='new';up=true}else{const d=(c-p)/p;if(d===0)return el('span',{class:'dl',style:'color:var(--ink2)',title:'vs '+cmpLabel(),text:'– 0%'});txt=deltaTxt(c,p);up=d>=0}}
+  return el('span',{class:'dl '+(up?'up':'down'),title:'vs '+cmpLabel()+': '+(pts?pct(p):full(p)),text:txt})}
+const monthly=(b,p,f)=>MON.map((_,i)=>sum(P.filter(x=>(b==='ALL'||x.brand===b)&&x.p===p&&x.m===i+1),f));
+
+/* ---------- filter bar ---------- */
+function filterBar(){
+  const bar=document.getElementById('filters');bar.innerHTML='';
+  const g1=el('div',{class:'fg'},el('span',{class:'fl',text:'Platform'}));
+  PL.forEach(p=>{const b=el('button',{class:'chip','aria-pressed':String(F.pl.has(p))},el('i',{style:'background:'+C[p]}),document.createTextNode(NAME[p]));
+    b.onclick=()=>{if(F.pl.has(p)){if(F.pl.size>1)F.pl.delete(p)}else F.pl.add(p);filterBar();render()};g1.append(b)});
+  const sel=(opts,val,on)=>{const s=el('select');opts.forEach(([v,l])=>{const o=el('option',{value:v,text:l});if(String(v)===String(val))o.selected=true;s.append(o)});s.onchange=()=>on(s.value);return s};
+  const months=MON.map((m,i)=>[i+1,m]);
+  const g2=el('div',{class:'fg'},el('span',{class:'fl',text:'Period'}),sel(Object.entries(PRESETS).map(([k,v])=>[k,v[0]]),F.per,v=>{F.per=v;if(v!=='CUS'){F.m0=PRESETS[v][1];F.m1=PRESETS[v][2]}filterBar();render()}));
+  if(F.per==='CUS'){g2.append(sel(months,F.m0,v=>{F.m0=+v;if(F.m1<F.m0)F.m1=F.m0;filterBar();render()}),el('span',{class:'fl',text:'to'}),sel(months,F.m1,v=>{F.m1=+v;if(F.m0>F.m1)F.m0=F.m1;filterBar();render()}))}
+  const g3=el('div',{class:'fg'},el('span',{class:'fl',text:'Compare to'}),sel([['none','No comparison'],['prev','Previous period'],['CUS','Custom period']],F.cmp,v=>{F.cmp=v;filterBar();render()}));
+  if(F.cmp==='CUS'){g3.append(sel(months,F.c0,v=>{F.c0=+v;if(F.c1<F.c0)F.c1=F.c0;filterBar();render()}),el('span',{class:'fl',text:'to'}),sel(months,F.c1,v=>{F.c1=+v;if(F.c0>F.c1)F.c0=F.c1;filterBar();render()}))}
+  bar.append(g1,g2,g3);
+  const note=el('div',{class:'fnote'});const cr=cmpRange();
+  note.append(document.createTextNode('Showing '+rangeLabel(F.m0,F.m1)+' '+D.asof.y+(cr?' vs '+cmpLabel()+'.':'.')));
+  if(F.cmp==='prev'&&!cr)note.append(el('span',{class:'warnt',text:' No previous period: this report only has 2026 data. Pick a shorter period or a custom comparison.'}));
+  if(cr)note.append(el('span',{text:' Lifetime views are counted on posts published in each period, so recent months have had less time to collect views.'}));
+  bar.append(note);
+}
+
+/* ---------- views ---------- */
+let BR='ALL';
+function tabs(){const t=document.getElementById('tabs');t.innerHTML='';['ALL'].concat(D.brands).forEach(b=>{const btn=el('button',{class:'tab','aria-pressed':String(b===BR),text:b==='ALL'?'All brands':b});btn.onclick=()=>{BR=b;tabs();render()};t.append(btn)})}
+function kpiRow(items){const box=el('section',{class:'kpis'});items.forEach(([l,n,s,d])=>{const nn=el('div',{class:'n',text:n});if(d)nn.append(d);box.append(el('div',{class:'kpi'},el('div',{class:'l',text:l}),nn,el('div',{class:'s',text:s})))});return box}
+function card(title,sub,...kids){const c=el('div',{class:'card'},el('h2',{text:title}));if(sub)c.append(el('p',{class:'sub',text:sub}));kids.forEach(k=>k&&c.append(k));return c}
+function findings(b){const Fd=D.find.filter(f=>b==='ALL'||f.b===b);if(!Fd.length)return null;const box=el('div');
+  Fd.forEach(f=>box.append(el('div',{class:'fi'},el('div',{class:'w'},el('div',{class:'tag',text:f.b}),el('h3',{text:'Weakness · '+f.t}),el('p',{text:f.w})),el('div',{class:'x'},el('div',{class:'tag',text:'\u00a0'}),el('h3',{text:'Fix'}),el('p',{text:f.x})))));
+  return card(b==='ALL'?'Findings & fixes — all brands':'Findings & fixes','Written from the 1 Jan – 16 Dec 2026 analysis (the figures above refresh daily; the findings don\u2019t). Each weakness is paired with a recommended action.',box)}
+const VP=()=>['FB','IG','TT'].filter(p=>F.pl.has(p));
+function renderAll(v){
+  const cr=cmpRange();const nonRN=ps=>ps.filter(x=>x.p!=='RN');const ig=F.pl.has('IG');
+  const cp=bp('ALL'),pp=cr?bp('ALL',null,cr):null;
+  const igs=ig?stats(bp('ALL','IG'),'IG'):null,igp=ig&&cr?stats(bp('ALL','IG',cr),'IG'):null;
+  const engF=ps=>sum(ps.filter(x=>x.p==='FB'||x.p==='IG'),x=>x.e);
+  v.append(kpiRow([
+    ['Posts published',full(cp.length),PL.filter(p=>F.pl.has(p)).map(p=>p+' '+cp.filter(x=>x.p===p).length).join(' · '),pp&&delta(cp.length,pp.length)],
+    ['Views',fmt(sum(nonRN(cp),x=>x.v)),VP().map(p=>NAME[p]).join(' + ')||'no view data for RedNote',pp&&delta(sum(nonRN(cp),x=>x.v),sum(nonRN(pp),x=>x.v))],
+    ['Engagements (FB + IG)',fmt(engF(cp)),'reactions, comments, shares, saves',pp&&delta(engF(cp),engF(pp))],
+    ['IG engagement rate',igs?pct(igs.er):'—','all brands, Instagram',igp&&delta(igs.er,igp.er,true)],
+    ['Followers today',fmt(sum(ba('ALL'),a=>a.fol)),'snapshot, not period-based']]));
+  const g=el('div',{class:'grid2'});
+  const h1=el('div',{class:'chart'});const vp=VP();
+  const rows=D.brands.map(b=>({label:b,vals:Object.fromEntries(vp.map(k=>[k,sum(bp(b,k),x=>x.v)]))})).sort((a,c)=>sum(vp,k=>c.vals[k])-sum(vp,k=>a.vals[k]));
+  g.append(card('Views by brand',rangeLabel(F.m0,F.m1)+(cr?' · change vs '+cmpLabel():'')+'.',legend(vp.map(k=>({name:NAME[k],c:C[k]})),true),h1));
+  const h2=el('div',{class:'chart'});g.append(card('Monthly views by platform','All brands, grouped by the month each post was published.',legend(vp.map(k=>({name:NAME[k],c:C[k]}))),h2));
+  v.append(g);
+  const t=el('table');const pls=PL.filter(p=>F.pl.has(p));
+  t.append(el('tr',{},el('th',{text:'Brand'}),...pls.map(p=>el('th',{class:'num',text:NAME[p]+' followers'})),el('th',{class:'num',text:'Posts'}),el('th',{class:'num',text:'Views'}),cr?el('th',{class:'num',text:'Views Δ'}):'',el('th',{class:'num',text:'IG eng. rate'}),el('th',{class:'num',text:'TikTok median views'})));
+  D.brands.forEach(b=>{const tr=el('tr',{class:'click',title:'Open '+b});tr.onclick=()=>{BR=b;tabs();render();scrollTo({top:document.getElementById('tabs').offsetTop-4,behavior:'smooth'})};
+    const vw=sum(nonRN(bp(b)),x=>x.v),pv=cr?sum(nonRN(bp(b,null,cr)),x=>x.v):null;const igb=F.pl.has('IG')&&ba(b,'IG').length?stats(bp(b,'IG'),'IG'):null;const ttb=F.pl.has('TT')&&ba(b,'TT').length?stats(bp(b,'TT'),'TT'):null;
+    tr.append(el('td',{},el('a',{class:'lk',href:'#',text:b})),...pls.map(p=>{const ac=ba(b,p);return el('td',{class:'num',text:ac.length?full(sum(ac,a=>a.fol)):'—'})}),el('td',{class:'num',text:full(bp(b).length)}),el('td',{class:'num',text:fmt(vw)}));
+    if(cr){const d=delta(vw,pv);tr.append(el('td',{class:'num'},d||document.createTextNode('—')))}
+    tr.append(el('td',{class:'num',text:igb&&igb.er!=null?pct(igb.er):'—'}),el('td',{class:'num',text:ttb?full(ttb.med):'—'}));t.append(tr)});
+  v.append(card('Brand scorecard','Click a brand to open its page. "—" means no account on that platform, no data in the period.',el('div',{class:'tw'},t)));
+  const f=findings('ALL');if(f)v.append(f);
+  requestAnimationFrame(()=>{hStack(h1,rows,vp,cr?(lab=>sum(nonRN(bp(lab,null,cr)),x=>x.v)):null);lineChart(h2,vp.map(p=>({name:NAME[p],c:C[p],v:monthly('ALL',p,x=>x.v)})))});
+}
+function renderBrand(b,v){
+  const cr=cmpRange();const pc=el('section',{class:'plat'});
+  PL.filter(p=>F.pl.has(p)).forEach(p=>{const ac=ba(b,p);const c=el('div',{class:'pc',style:'--c:'+C[p]},el('h3',{text:NAME[p]}));
+    if(!ac.length){c.append(el('div',{class:'na',text:p==='FB'?'Not connected in Windsor yet.':p==='RN'?'No RedNote account provided.':'No account on this platform.'}))}
+    else{const st=stats(bp(b,p),p),pr=cr?stats(bp(b,p,cr),p):null;
+      const r=(l,val,d)=>{const vs=el('span',{text:val});if(d)vs.append(d);c.append(el('div',{class:'row'},el('span',{text:l}),vs))};
+      r('Accounts',ac.filter(a=>!a.nf).length);r('Followers (today)',full(sum(ac,a=>a.fol)));r(p==='RN'?'Notes':'Posts',full(st.n),pr&&delta(st.n,pr.n));
+      if(p!=='RN')r(p==='FB'?'Organic views':'Views',fmt(st.views),pr&&delta(st.views,pr.views));
+      if(p==='FB'||p==='IG'){r('Engagements',full(st.eng),pr&&delta(st.eng,pr.eng));r(p==='FB'?'Eng. rate (unboosted)':'Eng. rate',pct(st.er),pr&&delta(st.er,pr.er,true))}
+      if(p==='TT')r('Median views / video',full(st.med),pr&&delta(st.med,pr.med));if(p==='RN'){r('Likes',full(st.eng),pr&&delta(st.eng,pr.eng));r('Median likes / note',full(st.med))}}
+    pc.append(c)});
+  v.append(pc);
+  const g=el('div',{class:'grid2'});const present=VP().filter(p=>P.some(x=>x.brand===b&&x.p===p));
+  const h1=el('div',{class:'chart'});g.append(card('Monthly views','Views on posts published each month, by platform. Full year shown; the selected period is shaded.',legend(present.map(p=>({name:NAME[p],c:C[p]}))),h1));
+  const pp=PL.filter(p=>F.pl.has(p)&&P.some(x=>x.brand===b&&x.p===p));const h2=el('div',{class:'chart'});g.append(card('Posting cadence','Posts published per month, by platform.',legend(pp.map(p=>({name:NAME[p],c:C[p]})),true),h2));
+  v.append(g);
+  const tops=bp(b).filter(x=>x.p!=='RN').slice().sort((a,c)=>(c.v||0)-(a.v||0)).slice(0,10);
+  const t=el('table');t.append(el('tr',{},el('th',{text:'Date'}),el('th',{text:'Platform'}),el('th',{text:'Account'}),el('th',{text:'Post'}),el('th',{class:'num',text:'Views'}),el('th',{class:'num',text:'Eng.'}),el('th',{class:'num',text:'ER'})));
+  tops.forEach(x=>{const cap=el('td',{class:'cap'});const label=(x.cap||(x.f+' · open post')).slice(0,80)+((x.cap||'').length>80?'…':'');cap.append(safe(x.url)?el('a',{href:x.url,target:'_blank',rel:'noopener',text:label}):el('span',{text:x.cap?label:x.f+' · link not captured'}));if(x.vp>0)cap.append(' ',el('span',{class:'pill paid',text:'Boosted'}));
+    t.append(el('tr',{},el('td',{style:'white-space:nowrap',text:x.d.slice(5).replace('-','/')}),el('td',{},el('span',{class:'pill '+x.p,text:NAME[x.p]})),el('td',{text:x.acct}),cap,el('td',{class:'num',text:fmt(x.v)}),el('td',{class:'num',text:full(x.e)}),el('td',{class:'num',text:x.e!=null&&x.v?pct(x.e/(x.v+(x.vp||0))):'—'})))});
+  v.append(card('Top 10 posts by views',rangeLabel(F.m0,F.m1)+'. TikTok engagement isn\u2019t public, and only each account\u2019s top 3 TikTok videos have links.',tops.length?el('div',{class:'tw'},t):el('div',{class:'empty',text:'No posts in this period.'})));
+  const at=el('table');at.append(el('tr',{},el('th',{text:'Platform'}),el('th',{text:'Account'}),el('th',{class:'num',text:'Followers'}),el('th',{class:'num',text:'Posts'}),el('th',{class:'num',text:'Views'}),cr?el('th',{class:'num',text:'Views Δ'}):'',el('th',{class:'num',text:'Eng. / likes'}),el('th',{text:'Status (full year)'})));
+  ba(b).slice().sort((a,c)=>PL.indexOf(a.p)-PL.indexOf(c.p)||(c.fol||0)-(a.fol||0)).forEach(a=>{const key=a.acct||a.name.replace(/^@/,'');const all=P.filter(x=>x.p===a.p&&x.acct===key);const ps=all.filter(x=>inR(x,cur()));const pv=cr?all.filter(x=>inR(x,cr)):null;
+    const st=a.nf?['Handle not found','no']:all.length>=12?['Active','ok']:all.length>0?['Near-dormant','part']:['No posts','no'];
+    const nm=safe(a.url)?el('a',{class:'lk',href:a.url,target:'_blank',rel:'noopener',text:a.name}):document.createTextNode(a.name);
+    const tr=el('tr',{},el('td',{},el('span',{class:'pill '+a.p,text:NAME[a.p]})),el('td',{},nm),el('td',{class:'num',text:full(a.fol)}),el('td',{class:'num',text:a.nf?'—':ps.length}),el('td',{class:'num',text:a.p==='RN'||a.nf?'—':full(sum(ps,x=>x.v))}));
+    if(cr){const d=a.p==='RN'||a.nf?null:delta(sum(ps,x=>x.v),sum(pv,x=>x.v));tr.append(el('td',{class:'num'},d||document.createTextNode('—')))}
+    tr.append(el('td',{class:'num',text:a.p==='TT'||a.nf?'—':full(sum(ps,x=>x.e))}),el('td',{class:st[1],text:st[0]}));at.append(tr)});
+  v.append(card('Accounts',rangeLabel(F.m0,F.m1)+'. "Near-dormant" means fewer than 12 posts in the full year.',el('div',{class:'tw'},at)));
+  const fr=[];['FB','IG'].filter(p=>F.pl.has(p)).forEach(p=>{const g2={};bp(b,p).filter(x=>!(p==='FB'&&x.vp>0)).forEach(x=>{(g2[x.f]=g2[x.f]||[]).push(x)});Object.entries(g2).forEach(([f,a])=>{const vv=sum(a,x=>x.v),e=sum(a,x=>x.e);fr.push({p,f,n:a.length,av:vv/a.length,ae:e/a.length,er:vv?e/vv:0})})});
+  if(fr.length){fr.sort((a,c)=>c.er-a.er);const mx=Math.max(...fr.map(r=>r.er))||1;const ft=el('table');ft.append(el('tr',{},el('th',{text:'Platform'}),el('th',{text:'Format'}),el('th',{class:'num',text:'Posts'}),el('th',{class:'num',text:'Avg views'}),el('th',{class:'num',text:'Avg eng.'}),el('th',{text:'Eng. rate'})));
+    fr.forEach(r=>ft.append(el('tr',{},el('td',{},el('span',{class:'pill '+r.p,text:NAME[r.p]})),el('td',{text:r.f}),el('td',{class:'num',text:r.n}),el('td',{class:'num',text:fmt(r.av)}),el('td',{class:'num',text:r.ae.toFixed(1)}),el('td',{style:'white-space:nowrap'},el('span',{class:'ib',style:`width:${Math.max(2,70*r.er/mx)}px;background:${C[r.p]}`}),document.createTextNode(pct(r.er))))));
+    v.append(card('Performance by format',rangeLabel(F.m0,F.m1)+'. Per post; boosted FB posts are excluded.',el('div',{class:'tw'},ft)))}
+  let h3=null,h4=null;
+  if(b==='Hemei'){const g3=el('div',{class:'grid2'});h3=el('div',{class:'chart'});h4=el('div',{class:'chart'});const I=D.inbox;const iC=sum(I.filter(r=>inR({m:r.month},cur())),r=>r.new),iP=cr?sum(I.filter(r=>inR({m:r.month},cr)),r=>r.new):null;
+    g3.append(card('New inbox messages (from ads)','New messaging contacts from the Hemei Senior Living ad account, across Messenger, IG and WhatsApp. Organic DMs aren\u2019t included.',kpiRow([['New contacts',full(iC),rangeLabel(F.m0,F.m1),cr&&delta(iC,iP)],['Monthly avg',full(iC/(F.m1-F.m0+1-(F.m1===12?.5:0))),'Dec counted as half a month',cr&&delta(iC/(F.m1-F.m0+1-(F.m1===12?.5:0)),iP/(cr[1]-cr[0]+1-(cr[1]===12?.5:0)))]]),h3));
+    g3.append(card('Facebook followers — 和美护理中心 main Page','Total follows at month-end.',h4));v.append(g3)}
+  const f=findings(b);if(f)v.append(f);
+  requestAnimationFrame(()=>{lineChart(h1,present.map(p=>({name:NAME[p],c:C[p],v:monthly(b,p,x=>x.v)})));barChart(h2,pp.map(p=>({name:NAME[p],c:C[p],v:monthly(b,p,()=>1)})));
+    if(h3){barChart(h3,[{name:'New contacts',c:'var(--inb)',v:D.inbox.map(r=>r.new)}],i=>['Conversations started: '+full(D.inbox[i].conv)]);
+      lineChart(h4,[{name:'FB follows',c:C.FB,v:MON.map((_,i)=>{const r=D.fbMonthly.find(r=>r.page==='Hemei Life Care 和美护理中心'&&r.month===i+1);return r?r.page_follows:null})}],{h:200})}});
+}
+function render(){const v=document.getElementById('view');v.innerHTML='';hideTip();if(BR==='ALL')renderAll(v);else renderBrand(BR,v)}
+tabs();filterBar();render();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,150)});
+</script>
+
+</body>
+</html>

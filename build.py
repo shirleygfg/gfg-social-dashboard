@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""Rebuild index.html for the iBilik Group social media dashboard.
+
+Facebook Pages and Instagram accounts are pulled live from the Windsor.ai API.
+TikTok, RedNote, the Hemei inbox and the written findings come from static.json.
+
+Usage:
+  WINDSOR_API_KEY=xxx python build.py            # live pull + rebuild
+  python build.py --local raw.json               # rebuild from a saved pull (testing)
+"""
+import datetime as dt
+import html
+import json
+import os
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+MYT = dt.timezone(dt.timedelta(hours=8))
+API = "https://connectors.windsor.ai/{connector}"
+
+# ---------- brand mapping ----------
+FB_BRAND = {
+    # Hemei
+    "451863398014183": "Hemei", "668659776328983": "Hemei", "1521907687666540": "Hemei",
+    "1562130386973839": "Hemei", "1493852090475470": "Hemei", "1420844914453137": "Hemei",
+    "1535249906329246": "Hemei", "1480470388485737": "Hemei", "1483783184817959": "Hemei",
+    "1534253753101357": "Hemei", "1434290029772196": "Hemei",
+    # LaBeBe
+    "422054397665027": "LaBéBé", "708306212365060": "LaBéBé", "661844310346382": "LaBéBé",
+    # Lilla
+    "2170004053084486": "Lilla", "1368779572995782": "Lilla", "1205589639306726": "Lilla",
+    "991153204077071": "Lilla", "342583625602847": "Lilla", "153370421195014": "Lilla",
+    # Wonderspace & venues
+    "278118898712795": "Wonderspace & venues", "1429544006917596": "Wonderspace & venues",
+    "1383465844859960": "Wonderspace & venues", "941766572363047": "Wonderspace & venues",
+    "766161779912198": "Wonderspace & venues", "759397727246608": "Wonderspace & venues",
+    "563556890164961": "Wonderspace & venues", "122900717565213": "Wonderspace & venues",
+    "100981142803609": "Wonderspace & venues",
+    # Kingston
+    "1380170368523708": "Kingston", "1428318203709015": "Kingston", "1517947261396979": "Kingston",
+    "1504989156030876": "Kingston", "1492976610565194": "Kingston", "1343860065468675": "Kingston",
+    "885744564631552": "Kingston", "526339837237205": "Kingston",
+    # Swing & Pillows
+    "1098210760051337": "Swing & Pillows", "101278959501714": "Swing & Pillows",
+    # iBilik
+    "1438670939333010": "iBilik", "1089643630889206": "iBilik", "987730857749547": "iBilik",
+    "561104547335115": "iBilik", "104443408004893": "iBilik",
+}
+IG_BRAND = {
+    "hemei_lifecarecenter": "Hemei", "hemeibukitbintang": "Hemei",
+    "labebeconfinement": "LaBéBé", "labebesignature": "LaBéBé", "labebeconfinementselayang": "LaBéBé",
+    "lilla_hilltop_retreat": "Lilla", "lilla_rainforest_retreat": "Lilla", "lilla_summer_retreat": "Lilla",
+    "lillawaterfallretreat": "Lilla", "lillaseaviewretreatmelaka": "Lilla", "lilla_beachside_retreat": "Lilla",
+    "wonderspace.event": "Wonderspace & venues", "gglasshouseatklang": "Wonderspace & venues",
+    "gballroomatklang": "Wonderspace & venues", "artelierhall": "Wonderspace & venues",
+    "artelierhallpoweredbyibilik": "Wonderspace & venues", "romaniahall": "Wonderspace & venues",
+    "kingstonmiceevents": "Wonderspace & venues",
+    "kingstonhotelsmy": "Kingston", "hotelselerakampungbuffet": "Kingston",
+    "swingandpillowscoliving": "Swing & Pillows", "swingandpillowshotel": "Swing & Pillows",
+    "ibilik.official": "iBilik", "whoisbibi_my": "iBilik",
+}
+FB_FMT = {"video_inline": "Reel/Video", "video_direct_response": "Reel/Video", "photo": "Photo",
+          "album": "Album", "share": "Shared link", "multi_share": "Shared link", "link": "Shared link",
+          "status": "Text"}
+IG_FMT = {"REELS": "Reel/Video", "VIDEO": "Reel/Video", "IMAGE": "Photo", "CAROUSEL_ALBUM": "Carousel"}
+
+FB_POST_FIELDS = ["account_id", "account_name", "post_id", "post_created_time", "type", "permalink_url",
+                  "post_impressions", "post_impressions_paid", "post_reactions_no_shares",
+                  "post_comments_with_reply", "post_activity_by_action_type_share", "post_message"]
+FB_MONTH_FIELDS = ["account_id", "account_name", "year_month", "page_impressions_organic", "page_follows"]
+IG_POST_FIELDS = ["account_name", "media_id", "timestamp", "media_type", "media_permalink",
+                  "media_views", "media_engagement", "media_shares", "media_caption"]
+IG_FOL_FIELDS = ["account_name", "followers_count"]
+
+
+def windsor(connector, fields, key, **params):
+    q = {"api_key": key, "fields": ",".join(fields), **params}
+    url = API.format(connector=connector) + "?" + urllib.parse.urlencode(q)
+    last = None
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(url, timeout=600) as r:
+                body = json.loads(r.read().decode("utf-8"))
+            rows = body.get("data", body) if isinstance(body, dict) else body
+            if not isinstance(rows, list):
+                raise ValueError(f"unexpected response: {str(body)[:300]}")
+            print(f"  {connector}: {len(rows)} rows")
+            return rows
+        except Exception as e:  # retry transient failures
+            last = e
+            print(f"  {connector} attempt {attempt + 1} failed: {e}")
+            time.sleep(20 * (attempt + 1))
+    raise SystemExit(f"Windsor pull failed for {connector}: {last}")
+
+
+def n(x):
+    try:
+        return int(float(x or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
+def myt(ts):
+    t = dt.datetime.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=dt.timezone.utc)
+    return t.astimezone(MYT)
+
+
+def clean(s, k=140):
+    return html.unescape(" ".join((s or "").split()))[:k]
+
+
+def build(raw, year, asof):
+    static = json.load(open(os.path.join(ROOT, "static.json"), encoding="utf-8"))
+    start, end = f"{year}-01-01", asof.strftime("%Y-%m-%d")
+    posts, seen = [], set()
+    for r in raw["fb_posts"]:
+        if r.get("type") in ("profile_media", "cover_photo") or not r.get("post_created_time"):
+            continue
+        if r["post_id"] in seen:
+            continue
+        seen.add(r["post_id"])
+        t = myt(r["post_created_time"])
+        d = t.strftime("%Y-%m-%d")
+        if not (start <= d <= end):
+            continue
+        imp, paid = n(r.get("post_impressions")), n(r.get("post_impressions_paid"))
+        posts.append(dict(p="FB", brand=FB_BRAND.get(str(r["account_id"]), "Others"),
+                          acct=html.unescape(r.get("account_name") or ""), d=d, m=t.month,
+                          f=FB_FMT.get(r.get("type"), "Other"), cap=clean(r.get("post_message")),
+                          url=html.unescape(r.get("permalink_url") or ""), v=max(imp - paid, 0), vp=paid,
+                          e=n(r.get("post_reactions_no_shares")) + n(r.get("post_comments_with_reply"))
+                          + n(r.get("post_activity_by_action_type_share")),
+                          c=n(r.get("post_comments_with_reply")), s=None))
+    for r in raw["ig_posts"]:
+        if not r.get("media_type") or not r.get("timestamp"):
+            continue
+        t = myt(r["timestamp"])
+        d = t.strftime("%Y-%m-%d")
+        if not (start <= d <= end):
+            continue
+        u = r.get("account_name") or ""
+        posts.append(dict(p="IG", brand=IG_BRAND.get(u, "Others"), acct=u, d=d, m=t.month,
+                          f=IG_FMT.get(r["media_type"], "Other"), cap=clean(r.get("media_caption")),
+                          url=r.get("media_permalink") or "", v=n(r.get("media_views")), vp=0,
+                          e=n(r.get("media_engagement")), s=n(r.get("media_shares"))))
+    # static TikTok / RedNote posts only when they belong to the reporting year
+    posts += [p for p in static["posts"] if static["year"] == year]
+
+    accounts = list(static["accounts"])
+    # Facebook Pages: every Page in the monthly pull, followers = latest non-zero follows
+    fol, names, hemei_hist = {}, {}, {}
+    for r in raw["fb_month"]:
+        aid = str(r["account_id"])
+        names[aid] = html.unescape(r.get("account_name") or aid)
+        f = n(r.get("page_follows"))
+        ym = r.get("year_month") or ""
+        if f:
+            fol[aid] = max(fol.get(aid, 0), f)
+        if aid == "451863398014183" and f and ym.startswith(f"{year}|"):
+            hemei_hist[int(ym.split("|")[1])] = f
+    for r in raw["fb_posts"]:
+        names.setdefault(str(r["account_id"]), html.unescape(r.get("account_name") or ""))
+    counts = {}
+    for aid, nm in names.items():
+        counts[nm] = counts.get(nm, 0) + 1
+    for aid, nm in sorted(names.items()):
+        label = nm if counts[nm] == 1 or aid == "451863398014183" else f"{nm} (ID …{aid[-6:]})"
+        accounts.append(dict(p="FB", brand=FB_BRAND.get(aid, "Others"), name=label, acct=nm,
+                             fol=fol.get(aid, 0), url=f"https://www.facebook.com/{aid}"))
+    igfol = {}
+    for r in raw["ig_fol"]:
+        if r.get("account_name"):
+            igfol[r["account_name"]] = max(igfol.get(r["account_name"], 0), n(r.get("followers_count")))
+    for r in raw["ig_posts"]:
+        igfol.setdefault(r.get("account_name") or "", 0)
+    for u, f in sorted(igfol.items()):
+        if u:
+            accounts.append(dict(p="IG", brand=IG_BRAND.get(u, "Others"), name="@" + u, acct=u, fol=f,
+                                 url=f"https://www.instagram.com/{u}"))
+
+    hist = {r["month"]: r["page_follows"] for r in static["hemeiFollows"]} if static["year"] == year else {}
+    hist.update(hemei_hist)
+    fb_monthly = [dict(page="Hemei Life Care 和美护理中心", month=m, page_follows=v) for m, v in sorted(hist.items())]
+
+    D = dict(brands=static["brands"], posts=posts, accounts=accounts, fbMonthly=fb_monthly,
+             inbox=static["inbox"] if static["year"] == year else [dict(month=i + 1, new=0, conv=0) for i in range(12)],
+             find=static["find"],
+             asof=dict(y=year, m=asof.month, label=asof.strftime("%-d %b")))
+    pulled = dt.datetime.now(MYT).strftime("%-d %b %Y, %H:%M MYT")
+    tpl = open(os.path.join(ROOT, "template.html"), encoding="utf-8").read()
+    out = (tpl.replace("__DATA__", json.dumps(D, ensure_ascii=False))
+           .replace("__ASOF__", asof.strftime("%-d %b")).replace("__YEAR__", str(year))
+           .replace("__PULLED__", pulled)
+           .replace("__FBPAGES__", str(len(names))).replace("__IGACCTS__", str(len([u for u in igfol if u]))))
+    open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(out)
+    print(f"index.html written: {len(posts)} posts, {len(accounts)} accounts, as of {asof:%Y-%m-%d}")
+
+
+def main():
+    today = dt.datetime.now(MYT).date()
+    asof = today - dt.timedelta(days=1)
+    year = int(os.environ.get("REPORT_YEAR", asof.year))
+    if len(sys.argv) > 2 and sys.argv[1] == "--local":
+        raw = json.load(open(sys.argv[2], encoding="utf-8"))
+        asof = dt.date.fromisoformat(raw.get("asof", str(asof)))
+        return build(raw, year, asof)
+    key = os.environ.get("WINDSOR_API_KEY")
+    if not key:
+        raise SystemExit("WINDSOR_API_KEY is not set (add it under repo Settings → Secrets → Actions).")
+    rng = dict(date_from=f"{year}-01-01", date_to=asof.isoformat())
+    print(f"Pulling {rng['date_from']} → {rng['date_to']}")
+    raw = dict(
+        fb_posts=windsor("facebook_organic", FB_POST_FIELDS, key, **rng),
+        fb_month=windsor("facebook_organic", FB_MONTH_FIELDS, key, **rng),
+        ig_posts=windsor("instagram", IG_POST_FIELDS, key, **rng),
+        ig_fol=windsor("instagram", IG_FOL_FIELDS, key, date_preset="last_1d"),
+    )
+    if not raw["fb_posts"] and not raw["ig_posts"]:
+        raise SystemExit("Windsor returned no posts; keeping the previous index.html.")
+    build(raw, year, asof)
+
+
+if __name__ == "__main__":
+    main()
