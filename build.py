@@ -154,6 +154,23 @@ def posts_from(raw, start, end):
 
 
 HIST_DIR = os.path.join(ROOT, "data")
+HEMEI_AD_ACCOUNT = "1525425864766215"
+INBOX_FIELDS = ["date", "actions_onsite_conversion_messaging_first_reply",
+                "actions_onsite_conversion_messaging_conversation_started_7d", "spend"]
+
+
+def inbox_from(rows, year):
+    """Monthly new messaging contacts / conversations / spend from daily Meta Ads rows."""
+    m = [dict(month=i + 1, new=0, conv=0, spend=0.0) for i in range(12)]
+    for r in rows or []:
+        d = str(r.get("date") or "")
+        if not d.startswith(str(year)):
+            continue
+        x = m[int(d[5:7]) - 1]
+        x["new"] += int(r.get("actions_onsite_conversion_messaging_first_reply") or 0)
+        x["conv"] += int(r.get("actions_onsite_conversion_messaging_conversation_started_7d") or 0)
+        x["spend"] = round(x["spend"] + float(r.get("spend") or 0), 2)
+    return m
 
 
 def load_hist(y):
@@ -282,7 +299,9 @@ def build(raw, year, asof):
         json.dump(pack(yp), open(os.path.join(HIST_DIR, f"p_{y}.json"), "w", encoding="utf-8"),
                   ensure_ascii=False, separators=(",", ":"))
     D = dict(brands=static["brands"], posts=pack(cur), ver=dt.datetime.now(MYT).strftime("%Y%m%d%H%M"), accounts=accounts, fbMonthly=fb_monthly,
-             inbox={str(y): static.get("inboxByYear", {}).get(str(y)) or [dict(month=i + 1, new=0, conv=0) for i in range(12)] for y in years},
+             inbox={str(y): (inbox_from(raw["inbox_daily"], y) if y == year and raw.get("inbox_daily") else None)
+                    or static.get("inboxByYear", {}).get(str(y)) or [dict(month=i + 1, new=0, conv=0) for i in range(12)] for y in years},
+             inboxLive=bool(raw.get("inbox_daily")),
              years=years, histNotes=hist_notes, findYear=static["year"],
              find=static["find"],
              asof=dict(y=year, m=asof.month, label=asof.strftime("%-d %b")))
@@ -318,6 +337,10 @@ def main():
         ig_posts=windsor("instagram", IG_POST_FIELDS, key, **rng),
         ig_fol=windsor("instagram", IG_FOL_FIELDS, key, date_preset="last_1d"),
     )
+    try:  # Hemei ads inbox (Meta Ads connector); falls back to the stored figures if it fails
+        raw["inbox_daily"] = windsor("facebook", INBOX_FIELDS, key, tries=3, select_accounts=HEMEI_AD_ACCOUNT, **rng)
+    except SystemExit as e:
+        print(f"  inbox pull skipped: {e}", flush=True)
     if not raw["fb_posts"] and not raw["ig_posts"]:
         raise SystemExit("Windsor returned no posts; keeping the previous index.html.")
     build(raw, year, asof)
