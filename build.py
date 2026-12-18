@@ -307,10 +307,12 @@ def build(raw, year, asof):
              asof=dict(y=year, m=asof.month, label=asof.strftime("%-d %b")))
     pulled = dt.datetime.now(MYT).strftime("%-d %b %Y, %H:%M MYT")
     tpl = open(os.path.join(ROOT, "template.html"), encoding="utf-8").read()
+    rn_asof = dt.date.fromisoformat(static.get("rnAsOf", "2026-12-17"))
     out = (tpl.replace("__DATA__", json.dumps(D, ensure_ascii=False, separators=(",", ":")))
            .replace("__ASOF__", asof.strftime("%-d %b")).replace("__YEAR__", str(year))
            .replace("__PULLED__", pulled)
-           .replace("__FBPAGES__", str(len(names))).replace("__IGACCTS__", str(len([u for u in igfol if u]))))
+           .replace("__FBPAGES__", str(len(names))).replace("__IGACCTS__", str(len([u for u in igfol if u])))
+           .replace("__RNASOF__", rn_asof.strftime("%-d %b %Y")).replace("__RNSHORT__", rn_asof.strftime("%-d %b")))
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(out)
     print(f"index.html written: {len(posts)} posts, {len(accounts)} accounts, as of {asof:%Y-%m-%d}")
 
