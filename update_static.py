@@ -52,8 +52,15 @@ def main():
                        f="Video" if typ == "V" else "Note", cap="", url=url, v=None, vp=0,
                        e=int(likes), s=None)
             k = ("RN", nid)
+            likes = int(likes or 0)
+            rec["e"] = likes
             if k in by_url_id:
-                posts[by_url_id[k]].update(url=url, e=int(likes)); updated += 1
+                upd = dict(e=likes)
+                if tok:  # an empty token means "likes only, keep the stored link"
+                    upd["url"] = url
+                posts[by_url_id[k]].update(upd); updated += 1
+            elif not tok:
+                continue
             else:
                 by_url_id[k] = len(posts); posts.append(rec); added += 1
         if blk.get("fol"):
