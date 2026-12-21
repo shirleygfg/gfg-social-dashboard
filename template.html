@@ -52,7 +52,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--chip)}
 .fg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fl{font-size:15px;font-weight:600;color:var(--ink2)}
 .chip{border:1px solid var(--line);background:var(--surface);color:var(--ink2);padding:6px 14px;border-radius:999px;font:inherit;font-size:15px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chip i{width:8px;height:8px;border-radius:50%;display:inline-block;opacity:.35}.chip[aria-pressed="true"]{color:var(--ink);border-color:var(--brand);background:var(--brandsoft)}.chip[aria-pressed="true"] i{opacity:1}.chip .pico{margin:0;opacity:.4;filter:grayscale(1)}.chip[aria-pressed="true"] .pico{opacity:1;filter:none}
-select{font:inherit;font-size:15px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+select,input[type=date]{font:inherit;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
 .fnote{flex-basis:100%;font-size:14px;color:var(--ink2)}.warnt{color:var(--warn)}
 .dl{font-size:14px;font-weight:600;margin-left:8px;white-space:nowrap;letter-spacing:0}.dl.up{color:var(--good)}.dl.down{color:var(--bad)}
 .kpi .n .dl{font-size:15px}
@@ -134,21 +134,32 @@ function add(s,t,a){const e=document.createElementNS(NS,t);for(const k in a)e.se
 function niceMax(v){if(!(v>0))return 1;const p=10**Math.floor(Math.log10(v));const n=v/p;return(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
 
 /* ---------- filter state ---------- */
-const PRESETS={FY:['Full year',1,12],H1:['Jan – Jun',1,6],H2:['Jul – Dec',7,12],Q1:['Q1',1,3],Q2:['Q2',4,6],Q3:['Q3',7,9],Q4:['Q4',10,12],CUS:['Custom',null,null]};
-const F={pl:new Set(PL),y:D.asof.y,per:'FY',m0:1,m1:12,cmp:'none',cy:D.asof.y-1,c0:1,c1:12};
-const AM=(y,m)=>y*12+m-1,amY=i=>Math.floor(i/12),amM=i=>i%12+1;const FIRST=AM(D.years[0],1);
-const rangeLabel=(s,e)=>{const ys=amY(s),ye=amY(e),ms=amM(s),me=amM(e);const to=(ye===D.asof.y&&me===D.asof.m)?' (to '+D.asof.label+')':'';if(ys===ye)return(s===e?MON[ms-1]:MON[ms-1]+' – '+MON[me-1])+' '+ys+to;return MON[ms-1]+' '+ys+' – '+MON[me-1]+' '+ye+to};
-const curLabel=()=>rangeLabel(AM(F.y,F.m0),AM(F.y,F.m1));
-function cmpRange(){const s=AM(F.y,F.m0),e=AM(F.y,F.m1),len=e-s+1;let r=null;if(F.cmp==='prev')r=[s-len,s-1];else if(F.cmp==='yoy')r=[s-12,e-12];else if(F.cmp==='CUS')r=[AM(F.cy,F.c0),AM(F.cy,F.c1)];if(!r||r[0]<FIRST)return null;return r}
-const covers=p=>{const cr=cmpRange();return!(cr&&p==='FB'&&cr[0]<AM(2025,1))};const cov=ps=>ps.filter(x=>covers(x.p));
+const PRESETS={L7:['Last 7 days'],L30:['Last 30 days'],FY:['Full year',1,12],H1:['Jan – Jun',1,6],H2:['Jul – Dec',7,12],Q1:['Q1',1,3],Q2:['Q2',4,6],Q3:['Q3',7,9],Q4:['Q4',10,12],CUS:['Custom dates']};
+const pad=n=>String(n).padStart(2,'0');const iso=d=>d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
+const pd=s=>new Date(s+'T00:00:00Z');const addD=(s,n)=>iso(new Date(pd(s).getTime()+n*864e5));const nDays=(a,b)=>Math.round((pd(b)-pd(a))/864e5)+1;
+const lastDay=(y,m)=>iso(new Date(Date.UTC(y,m,0)));const shiftY=(s,k)=>{const y=+s.slice(0,4)+k,m=+s.slice(5,7),d=Math.min(+s.slice(8),+lastDay(y,m).slice(8));return y+'-'+pad(m)+'-'+pad(d)};
+const ASOF=D.asof.d||(D.asof.y+'-'+pad(D.asof.m)+'-'+pad(parseInt(D.asof.label)));const START=D.years[0]+'-01-01';
+const clampD=s=>s<START?START:s>ASOF?ASOF:s;
+const F={pl:new Set(PL),y:D.asof.y,per:'FY',d0:D.asof.y+'-01-01',d1:D.asof.y+'-12-31',cmp:'none',c0:addD(ASOF,-394),c1:addD(ASOF,-365)};
+function setPer(k){F.per=k;if(k==='L7'||k==='L30'){F.d1=ASOF;F.d0=addD(ASOF,k==='L7'?-6:-29);F.y=+F.d1.slice(0,4)}else if(k!=='CUS'){F.d0=F.y+'-'+pad(PRESETS[k][1])+'-01';F.d1=lastDay(F.y,PRESETS[k][2])}else{F.d0=clampD(F.d0);F.d1=clampD(F.d1);F.y=+F.d1.slice(0,4)}}
+const AM=(y,m)=>y*12+m-1,amY=i=>Math.floor(i/12),amM=i=>i%12+1;const amOf=s=>AM(+s.slice(0,4),+s.slice(5,7));
+const fmtD=(s,yr)=>+s.slice(8)+' '+MON[+s.slice(5,7)-1]+(yr?' '+s.slice(0,4):'');
+const rangeLabel=(s,e)=>{const cut=e>ASOF;if(cut)e=ASOF;const to=cut?' (to '+D.asof.label+')':'';const ys=s.slice(0,4),ye=e.slice(0,4);
+  const whole=s.slice(8)==='01'&&(cut||e===lastDay(+ye,+e.slice(5,7)));
+  if(whole){const ms=+s.slice(5,7),me=+e.slice(5,7);if(ys===ye)return(s.slice(0,7)===e.slice(0,7)?MON[ms-1]:MON[ms-1]+' – '+MON[me-1])+' '+ys+to;return MON[ms-1]+' '+ys+' – '+MON[me-1]+' '+ye+to}
+  if(s===e)return fmtD(s,1);if(ys===ye)return(s.slice(0,7)===e.slice(0,7)?+s.slice(8):fmtD(s))+' – '+fmtD(e,1);return fmtD(s,1)+' – '+fmtD(e,1)};
+const cur=()=>[F.d0,F.d1];const curLabel=()=>rangeLabel(F.d0,F.d1);
+const isFullYear=()=>F.d0===F.y+'-01-01'&&F.d1===F.y+'-12-31';
+function cmpRange(){const s=F.d0,e=F.d1>ASOF?ASOF:F.d1;let r=null;if(F.cmp==='prev'){if(s.slice(8)==='01'&&F.d1===lastDay(+F.d1.slice(0,4),+F.d1.slice(5,7))){const k=amOf(F.d1)-amOf(s)+1,a0=amOf(s)-k;r=[amY(a0)+'-'+pad(amM(a0))+'-01',addD(s,-1)]}else{const n=nDays(s,e);r=[addD(s,-n),addD(s,-1)]}}else if(F.cmp==='yoy')r=[shiftY(F.d0,-1),shiftY(F.d1,-1)];else if(F.cmp==='CUS')r=[F.c0,F.c1];if(!r||r[0]<START||r[0]>r[1])return null;return r}
+const covers=p=>{const cr=cmpRange();return!(cr&&p==='FB'&&cr[0]<'2024-12-18')};const cov=ps=>ps.filter(x=>covers(x.p));
 function cmpLabel(){const r=cmpRange();return r?rangeLabel(r[0],r[1]):''}
 
 /* ---------- charts ---------- */
 function bands(s,x,m,ih,W,iw){const cr=cmpRange();const bw=iw/12;const y0=AM(F.y,1),y1=AM(F.y,12);
-  const band=(a,b,fill)=>{a=Math.max(a,y0);b=Math.min(b,y1);if(a>b)return;const x0=x(a-y0)-bw/2,x1=x(b-y0)+bw/2;add(s,'rect',{x:Math.max(m.l,x0),y:m.t,width:Math.min(W-m.r,x1)-Math.max(m.l,x0),height:ih,fill,opacity:.5});};
-  if(cr)band(cr[0],cr[1],'var(--cmpband)');if(!(F.m0===1&&F.m1===12))band(AM(F.y,F.m0),AM(F.y,F.m1),'var(--selband)')}
+  const band=(a,b,fill)=>{a=Math.max(amOf(a),y0);b=amOf(b>ASOF?ASOF:b);b=Math.min(b,y1);if(a>b)return;const x0=x(a-y0)-bw/2,x1=x(b-y0)+bw/2;add(s,'rect',{x:Math.max(m.l,x0),y:m.t,width:Math.min(W-m.r,x1)-Math.max(m.l,x0),height:ih,fill,opacity:.5});};
+  if(cr)band(cr[0],cr[1],'var(--cmpband)');if(!isFullYear())band(F.d0,F.d1,'var(--selband)')}
 function legend(series,sq){const b=el('div',{class:'lg'});series.forEach(s=>b.append(el('span',{},el('i',{class:sq?'sq':'',style:'background:'+s.c}),s.name)));if(!sq&&F.cmp==='yoy'&&D.years.includes(F.y-1))b.append(el('span',{},el('i',{style:'background:repeating-linear-gradient(90deg,var(--ink2) 0 5px,transparent 5px 9px)'}),'Dashed = '+(F.y-1)));
-  if(!(F.m0===1&&F.m1===12)||cmpRange()){if(!(F.m0===1&&F.m1===12))b.append(el('span',{},el('i',{class:'sq',style:'background:var(--selband);outline:1px solid var(--line)'}),'Selected'));const cr=cmpRange();if(cr&&amY(cr[1])===F.y)b.append(el('span',{},el('i',{class:'sq',style:'background:var(--cmpband);outline:1px solid var(--line)'}),'Comparison'))}
+  if(!isFullYear()||cmpRange()){if(!isFullYear())b.append(el('span',{},el('i',{class:'sq',style:'background:var(--selband);outline:1px solid var(--line)'}),'Selected'));const cr=cmpRange();if(cr&&+cr[1].slice(0,4)>=F.y&&+cr[0].slice(0,4)<=F.y)b.append(el('span',{},el('i',{class:'sq',style:'background:var(--cmpband);outline:1px solid var(--line)'}),'Comparison'))}
   return b}
 function lineChart(host,series,opt={}){
   host.innerHTML='';if(series.length&&!series.some(s=>s.v.some(v=>v>0))){host.append(el('div',{class:'empty',text:'No data for '+F.y+' on the selected platforms.'}));return}if(!series.length){host.append(el('div',{class:'empty',text:'No platform selected with data here.'}));return}
@@ -190,8 +201,7 @@ const unpack=K=>{const b0=Date.UTC(2020,0,1);return K.rows.map(r=>{const dd=new 
   return{p:ac[0],acct:ac[1],brand:K.brands[r[1]],d:y+'-'+String(m).padStart(2,'0')+'-'+String(dd.getUTCDate()).padStart(2,'0'),y,m,f:K.fmts[r[3]],cap:r[4],url:u,v:r[6],vp:r[7],e:r[8]}})};
 let P=unpack(D.posts);const A=D.accounts;const LOADED={[D.asof.y]:true},LOADING={};
 function loadYear(y){if(LOADED[y])return Promise.resolve();if(!LOADING[y])LOADING[y]=fetch('data/p_'+y+'.json?v='+D.ver).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{P=P.concat(unpack(j));LOADED[y]=true}).catch(e=>{delete LOADING[y];throw e});return LOADING[y]}
-const inR=(x,r)=>{const i=AM(x.y,x.m);return i>=r[0]&&i<=r[1]};
-const cur=()=>[AM(F.y,F.m0),AM(F.y,F.m1)];
+const inR=(x,r)=>x.d>=r[0]&&x.d<=r[1];
 const bp=(b,p,r=cur())=>P.filter(x=>(b==='ALL'||x.brand===b)&&(p?x.p===p:F.pl.has(x.p))&&inR(x,r));
 const ba=(b,p)=>A.filter(x=>(b==='ALL'||x.brand===b)&&(p?x.p===p:F.pl.has(x.p)));
 function stats(ps,p){const views=(p==='RN'||p==='L8')?null:sum(ps,x=>x.v),eng=p==='TT'?null:sum(ps,x=>x.e);const org=ps.filter(x=>!(x.vp>0)&&x.v>0),ov=sum(org,x=>x.v);
@@ -212,15 +222,17 @@ function filterBar(){
     b.onclick=()=>{if(F.pl.has(p)){if(F.pl.size>1)F.pl.delete(p)}else F.pl.add(p);filterBar();render()};g1.append(b)});
   const sel=(opts,val,on)=>{const s=el('select');opts.forEach(([v,l])=>{const o=el('option',{value:v,text:l});if(String(v)===String(val))o.selected=true;s.append(o)});s.onchange=()=>on(s.value);return s};
   const months=MON.map((m,i)=>[i+1,m]);
-  const g0=el('div',{class:'fg'},el('span',{class:'fl',text:'Year'}));D.years.forEach(y=>{const b=el('button',{class:'chip','aria-pressed':String(F.y===y),text:String(y)});b.onclick=()=>{F.y=y;filterBar();render()};g0.append(b)});
-  const g2=el('div',{class:'fg'},el('span',{class:'fl',text:'Period'}),sel(Object.entries(PRESETS).map(([k,v])=>[k,v[0]]),F.per,v=>{F.per=v;if(v!=='CUS'){F.m0=PRESETS[v][1];F.m1=PRESETS[v][2]}filterBar();render()}));
-  if(F.per==='CUS'){g2.append(sel(months,F.m0,v=>{F.m0=+v;if(F.m1<F.m0)F.m1=F.m0;filterBar();render()}),el('span',{class:'fl',text:'to'}),sel(months,F.m1,v=>{F.m1=+v;if(F.m0>F.m1)F.m0=F.m1;filterBar();render()}))}
-  const g3=el('div',{class:'fg'},el('span',{class:'fl',text:'Compare to'}),sel([['none','No comparison'],['prev','Previous period'],['yoy','Same period last year'],['CUS','Custom period']],F.cmp,v=>{F.cmp=v;filterBar();render()}));
-  if(F.cmp==='CUS'){g3.append(sel(D.years.map(y=>[y,String(y)]),F.cy,v=>{F.cy=+v;filterBar();render()}),sel(months,F.c0,v=>{F.c0=+v;if(F.c1<F.c0)F.c1=F.c0;filterBar();render()}),el('span',{class:'fl',text:'to'}),sel(months,F.c1,v=>{F.c1=+v;if(F.c0>F.c1)F.c0=F.c1;filterBar();render()}))}
+  const g0=el('div',{class:'fg'},el('span',{class:'fl',text:'Year'}));D.years.forEach(y=>{const b=el('button',{class:'chip','aria-pressed':String(F.y===y),text:String(y)});b.onclick=()=>{F.y=y;if(!PRESETS[F.per][1])F.per='FY';setPer(F.per);filterBar();render()};g0.append(b)});
+  const dIn=(val,min,on)=>{const d=el('input',{type:'date',value:val,min,max:ASOF,'aria-label':'date'});d.onchange=()=>{if(d.value)on(clampD(d.value))};return d};
+  const g2=el('div',{class:'fg'},el('span',{class:'fl',text:'Period'}),sel(Object.entries(PRESETS).map(([k,v])=>[k,v[0]]),F.per,v=>{setPer(v);filterBar();render()}));
+  if(F.per==='CUS'){g2.append(dIn(F.d0,START,v=>{F.d0=v;if(F.d1<v)F.d1=v;F.y=+F.d1.slice(0,4);filterBar();render()}),el('span',{class:'fl',text:'to'}),dIn(F.d1>ASOF?ASOF:F.d1,START,v=>{F.d1=v;if(F.d0>v)F.d0=v;F.y=+v.slice(0,4);filterBar();render()}))}
+  const g3=el('div',{class:'fg'},el('span',{class:'fl',text:'Compare to'}),sel([['none','No comparison'],['prev','Previous period'],['yoy','Same period last year'],['CUS','Custom dates']],F.cmp,v=>{F.cmp=v;filterBar();render()}));
+  if(F.cmp==='CUS'){g3.append(dIn(F.c0,START,v=>{F.c0=v;if(F.c1<v)F.c1=v;filterBar();render()}),el('span',{class:'fl',text:'to'}),dIn(F.c1,START,v=>{F.c1=v;if(F.c0>v)F.c0=v;filterBar();render()}))}
   bar.append(g0,g1,g2,g3);
   const note=el('div',{class:'fnote'});const cr=cmpRange();
   note.append(document.createTextNode('Showing '+curLabel()+(cr?' vs '+cmpLabel()+'.':'.')));
-  if(F.cmp!=='none'&&!cr)note.append(el('span',{class:'warnt',text:' No comparison: data starts Jan '+D.years[0]+'. Pick another comparison.'}));
+  if(F.cmp!=='none'&&!cr)note.append(el('span',{class:'warnt',text:' No comparison: data starts 1 Jan '+D.years[0]+'. Pick another comparison.'}));
+  if(F.per==='L7'||F.per==='L30'||F.d1>=addD(ASOF,-13))note.append(el('span',{text:' Recent posts are still collecting views. Facebook and Instagram run to '+fmtD(ASOF,1)+'; TikTok, RedNote and Lemon8 to their last update.'}));
   if(cr&&!covers('FB'))note.append(el('span',{class:'warnt',text:' Facebook is left out of the % changes because Facebook data starts on 18 Dec 2024.'}));
   if(cr)note.append(el('span',{text:' Views are lifetime totals, so older posts have had longer to collect views than recent ones.'}));
   const yn=(F.y<D.asof.y?YEARNOTE(F.y):[]);if(yn.length)note.append(el('div',{class:'warnt',text:'Data for '+F.y+': '+yn.join(' ')}));
@@ -291,7 +303,7 @@ function renderBrand(b,v){
       rt.append(el('tr',{},el('td',{style:'white-space:nowrap',text:x.d.slice(5).replace('-','/')}),el('td',{},pill('RN'),document.createTextNode(' '+x.acct)),cap,el('td',{class:'num',text:full(x.e)})))});
     v.append(card('Top 10 RedNote notes by likes',curLabel()+'. RedNote doesn\u2019t show views publicly, so notes are ranked by likes.',el('div',{class:'tw'},rt)))}
   const at=el('table');at.append(el('tr',{},el('th',{text:'Platform'}),el('th',{text:'Account'}),el('th',{class:'num',text:'Followers'}),el('th',{class:'num',text:'Posts'}),el('th',{class:'num',text:'Views'}),cr?el('th',{class:'num',text:'Views Δ'}):'',el('th',{class:'num',text:'Eng. / likes'}),el('th',{text:'Status ('+F.y+')'})));
-  ba(b).slice().sort((a,c)=>PL.indexOf(a.p)-PL.indexOf(c.p)||(c.fol||0)-(a.fol||0)).forEach(a=>{const key=a.acct||a.name.replace(/^@/,'');const all=P.filter(x=>x.p===a.p&&x.acct===key&&x.y===F.y);const ps=all.filter(x=>inR(x,cur()));const pv=cr?all.filter(x=>inR(x,cr)):null;
+  ba(b).slice().sort((a,c)=>PL.indexOf(a.p)-PL.indexOf(c.p)||(c.fol||0)-(a.fol||0)).forEach(a=>{const key=a.acct||a.name.replace(/^@/,'');const mine=P.filter(x=>x.p===a.p&&x.acct===key);const all=mine.filter(x=>x.y===F.y);const ps=mine.filter(x=>inR(x,cur()));const pv=cr?mine.filter(x=>inR(x,cr)):null;
     const st=a.nf?['Handle not found','no']:a.p==='L8'&&!all.length?['Dormant · last post '+new Date(a.last+'T00:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'}),'no']:all.length>=12?['Active','ok']:all.length>0?['Near-dormant','part']:['No posts','no'];
     const nm=safe(a.url)?el('a',{class:'lk',href:a.url,target:'_blank',rel:'noopener',text:a.name}):document.createTextNode(a.name);
     const tr=el('tr',{},el('td',{},pill(a.p)),el('td',{},nm),el('td',{class:'num',text:full(a.fol)}),el('td',{class:'num',text:a.nf?'—':ps.length}),el('td',{class:'num',text:a.p==='RN'||a.p==='L8'||a.nf?'—':full(sum(ps,x=>x.v))}));
@@ -303,15 +315,17 @@ function renderBrand(b,v){
     fr.forEach(r=>ft.append(el('tr',{},el('td',{},pill(r.p)),el('td',{text:r.f}),el('td',{class:'num',text:r.n}),el('td',{class:'num',text:fmt(r.av)}),el('td',{class:'num',text:r.ae.toFixed(1)}),el('td',{style:'white-space:nowrap'},el('span',{class:'ib',style:`width:${Math.max(2,70*r.er/mx)}px;background:${C[r.p]}`}),document.createTextNode(pct(r.er))))));
     v.append(card('Performance by format',curLabel()+'. Per post; boosted FB posts are excluded.',el('div',{class:'tw'},ft)))}
   let h3=null,h4=null;
-  if(b==='Hemei'){const g3=el('div',{class:'grid2'});h3=el('div',{class:'chart'});h4=el('div',{class:'chart'});const IB=r=>{let s=0,n=0;for(let k=r[0];k<=r[1];k++){const a=D.inbox[String(amY(k))];if(a){s+=a[amM(k)-1].new;n++}}return{s,n:n-((r[0]<=AM(D.asof.y,D.asof.m)&&r[1]>=AM(D.asof.y,D.asof.m))?.5:0)}};const ic=IB(cur()),ip=cr?IB(cr):null;const iC=ic.s,iP=ip?ip.s:null;
-    g3.append(card('New inbox messages (from ads)','New messaging contacts from the Hemei Senior Living ad account, across Messenger, IG and WhatsApp. Organic DMs aren\u2019t included.',kpiRow([['New contacts',full(iC),curLabel(),cr&&delta(iC,iP)],['Monthly avg',full(ic.n>0?iC/ic.n:null),F.y===D.asof.y?'Dec counted as half a month':'per month',cr&&ip&&ip.n>0&&delta(iC/ic.n,iP/ip.n)]]),h3));
+  if(b==='Hemei'){const g3=el('div',{class:'grid2'});h3=el('div',{class:'chart'});h4=el('div',{class:'chart'});const IB=r=>{const e=r[1]>ASOF?ASOF:r[1];let s=0,days=0,approx=false;let m0=r[0];while(m0<=e){const y=+m0.slice(0,4),m=+m0.slice(5,7),me=lastDay(y,m),segE=me<e?me:e,nd=nDays(m0,segE),dim=+me.slice(8);const mon=(D.inbox[String(y)]||[])[m-1];
+  const ID=D.inboxDay;if(ID&&ID.y===y){const i0=nDays(ID.y+'-01-01',m0)-1;for(let i=i0;i<i0+nd;i++)s+=(ID.v[i]||0)}else if(mon){const full=m0.slice(8)==='01'&&(segE===me||segE===ASOF);if(full)s+=mon.new;else{s+=mon.new*nd/(me>ASOF?+ASOF.slice(8):dim);approx=true}}
+  days+=nd;m0=addD(segE,1)}return{s:Math.round(s),days,approx}};const ic=IB(cur()),ip=cr?IB(cr):null;const iC=ic.s,iP=ip?ip.s:null;
+    g3.append(card('New inbox messages (from ads)','New messaging contacts from the Hemei Senior Living ad account, across Messenger, IG and WhatsApp. Organic DMs aren\u2019t included.',kpiRow([['New contacts',(ic.approx?'≈ ':'')+full(iC),curLabel()+(ic.approx?' · estimated from monthly totals':''),cr&&delta(iC,iP)],ic.days>=28?['Monthly avg',full(ic.days?iC/ic.days*30.44:null),'per 30 days',cr&&ip&&ip.days&&delta(iC/ic.days,iP/ip.days)]:['Daily avg',(ic.days?(iC/ic.days).toFixed(1):'—'),'per day, '+ic.days+' days',cr&&ip&&ip.days&&delta(iC/ic.days,iP/ip.days)]]),h3));
     g3.append(card('Facebook followers — 和美护理中心 main Page','Total follows at month-end.',h4));v.append(g3)}
   const f=findings(b);if(f)v.append(f);
   requestAnimationFrame(()=>{lineChart(h1,withLY(b,present,x=>x.v));barChart(h2,pp.map(p=>({name:NAME[p],c:C[p],v:monthly(b,p,()=>1)})));
     if(h3){barChart(h3,[{name:'New contacts',c:'var(--inb)',v:D.inbox[String(F.y)].map(r=>r.new)}],i=>['Conversations started: '+full(D.inbox[String(F.y)][i].conv)]);
       if(F.y!==D.asof.y){h4.innerHTML='';h4.append(el('div',{class:'empty',text:'Follower history is only available for '+D.asof.y+'.'}))}else lineChart(h4,[{name:'FB follows',c:C.FB,v:MON.map((_,i)=>{const r=D.fbMonthly.find(r=>r.page==='Hemei Life Care 和美护理中心'&&r.month===i+1);return r?r.page_follows:null})}],{h:240})}});
 }
-function render(){const v=document.getElementById('view');v.innerHTML='';hideTip();const cr=cmpRange();const need=[F.y].concat(cr?[amY(cr[0]),amY(cr[1])]:[]).filter(y=>!LOADED[y]);if(need.length){v.append(el('div',{class:'card empty',text:'Loading '+need.join(' & ')+' data…'}));Promise.all(need.map(loadYear)).then(render).catch(()=>{v.innerHTML='';v.append(el('div',{class:'card empty',text:'Couldn\u2019t load '+need.join(' & ')+' data. Check your connection and pick the year again.'}))});return}if(BR==='ALL')renderAll(v);else renderBrand(BR,v)}
+function render(){const v=document.getElementById('view');v.innerHTML='';hideTip();const cr=cmpRange();const yrs=[F.y,+F.d0.slice(0,4),+F.d1.slice(0,4)].concat(cr?[+cr[0].slice(0,4),+cr[1].slice(0,4)]:[]);const need=[...new Set(yrs)].filter(y=>D.years.includes(y)&&!LOADED[y]);if(need.length){v.append(el('div',{class:'card empty',text:'Loading '+need.join(' & ')+' data…'}));Promise.all(need.map(loadYear)).then(render).catch(()=>{v.innerHTML='';v.append(el('div',{class:'card empty',text:'Couldn\u2019t load '+need.join(' & ')+' data. Check your connection and pick the year again.'}))});return}if(BR==='ALL')renderAll(v);else renderBrand(BR,v)}
 tabs();filterBar();render();setTimeout(()=>D.years.filter(y=>!LOADED[y]).reverse().forEach(y=>loadYear(y).catch(()=>{})),1200);let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,150)});
 </script>
 

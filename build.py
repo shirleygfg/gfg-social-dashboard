@@ -173,6 +173,22 @@ def inbox_from(rows, year):
     return m
 
 
+def inbox_days(rows, year, asof):
+    """New messaging contacts per day of the report year (index 0 = 1 Jan), for day-level date ranges."""
+    if not rows:
+        return None
+    n = (asof - dt.date(year, 1, 1)).days + 1
+    v = [0] * max(n, 0)
+    for r in rows:
+        d = str(r.get("date") or "")[:10]
+        if not d.startswith(str(year)):
+            continue
+        i = (dt.date.fromisoformat(d) - dt.date(year, 1, 1)).days
+        if 0 <= i < n:
+            v[i] += int(r.get("actions_onsite_conversion_messaging_first_reply") or 0)
+    return dict(y=year, v=v)
+
+
 def load_hist(y):
     fn = os.path.join(HIST_DIR, f"hist_{y}.json")
     return json.load(open(fn, encoding="utf-8")) if os.path.exists(fn) else None
@@ -302,9 +318,10 @@ def build(raw, year, asof):
              inbox={str(y): (inbox_from(raw["inbox_daily"], y) if y == year and raw.get("inbox_daily") else None)
                     or static.get("inboxByYear", {}).get(str(y)) or [dict(month=i + 1, new=0, conv=0) for i in range(12)] for y in years},
              inboxLive=bool(raw.get("inbox_daily")),
+             inboxDay=inbox_days(raw.get("inbox_daily"), year, asof),
              years=years, histNotes=hist_notes, findYear=static["year"],
              find=static["find"],
-             asof=dict(y=year, m=asof.month, label=asof.strftime("%-d %b")))
+             asof=dict(y=year, m=asof.month, d=asof.isoformat(), label=asof.strftime("%-d %b")))
     pulled = dt.datetime.now(MYT).strftime("%-d %b %Y, %H:%M MYT")
     tpl = open(os.path.join(ROOT, "template.html"), encoding="utf-8").read()
     rn_asof = dt.date.fromisoformat(static.get("rnAsOf", "2026-12-17"))
