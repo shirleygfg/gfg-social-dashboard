@@ -333,6 +333,8 @@ def build(raw, year, asof):
            .replace("__FBPAGES__", str(len(names))).replace("__IGACCTS__", str(len([u for u in igfol if u])))
            .replace("__RNASOF__", rn_asof.strftime("%-d %b %Y")).replace("__RNSHORT__", rn_asof.strftime("%-d %b"))
            .replace("__TTASOF__", tt_asof.strftime("%-d %b %Y")).replace("__TTSHORT__", tt_asof.strftime("%-d %b"))
+           .replace("__TTN__", str(sum(1 for a in static["accounts"] if a["p"] == "TT" and not a.get("nf"))))
+           .replace("__TTNF__", (lambda n: "" if not n else f" {n} Lilla handle{'s' if n > 1 else ''} {'were' if n > 1 else 'was'}n't found.")(sum(1 for a in static["accounts"] if a["p"] == "TT" and a.get("nf"))))
            .replace("__L8FOL__", f"{l8acct.get('fol') or 0:,}").replace("__L8TOTAL__", str(l8acct.get("total") or "")))
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(out)
     print(f"index.html written: {len(posts)} posts, {len(accounts)} accounts, as of {asof:%Y-%m-%d}")
